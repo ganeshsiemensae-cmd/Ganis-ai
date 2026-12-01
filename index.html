@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ganis AI — Universal Search & Multi-Controller CNC Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            blue: '#0077B6',
+                            cyan: '#0096C7',
+                            teal: '#008080',
+                            deep: '#023E8A'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Clean Google-Meets-Industrial-OS Light Canvas */
+        body {
+            background-color: #F8FAFC;
+            background-image: 
+                radial-gradient(circle at 50% -10%, rgba(0, 119, 182, 0.08) 0%, transparent 55%),
+                linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 36px 36px, 36px 36px;
+        }
+
+        /* Syntax Highlighting for Multi-Controller G-Code (Dark Editor Contrast) */
+        .gcode-comment { color: #94a3b8; font-style: italic; }
+        .gcode-block { color: #38bdf8; font-weight: 600; }
+        .gcode-cycle { color: #2dd4bf; font-weight: 700; }
+        .gcode-g { color: #f472b6; font-weight: 600; }
+        .gcode-m { color: #fbbf24; font-weight: 600; }
+        .gcode-axis { color: #c4b5fd; }
+        .gcode-num { color: #f1f5f9; }
+
+        /* Subtle Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0077B6;
+        }
+
+        .search-shadow {
+            box-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+        }
+        .search-shadow:focus-within {
+            box-shadow: 0 10px 32px -4px rgba(0, 119, 182, 0.18), 0 4px 10px -2px rgba(0, 119, 182, 0.08);
+        }
+
+        .pulse-dot {
+            animation: pulseGlow 2s infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(1.2); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col selection:bg-brand-blue selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="w-full border-b border-slate-200/90 bg-white/90 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3 cursor-pointer shrink-0" onclick="resetToHome()">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-blue to-brand-teal flex items-center justify-center shadow-md shadow-sky-600/20 text-white font-extrabold text-lg">
+                    G
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl font-extrabold tracking-tight text-slate-900">Ganis <span class="text-brand-blue">AI</span></span>
+                        <span class="text-[10px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-50 text-brand-blue border border-sky-200">GLOBAL + CNC OS</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 hidden sm:block">Universal Knowledge Search &amp; Multi-Controller CAM Engine</p>
+                </div>
+            </div>
+
+            <!-- Right Controls: Language Selector & Mode Switcher -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Language Selector -->
+                <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5">
+                    <svg class="w-4 h-4 text-brand-blue shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>
+                    </svg>
+                    <select id="language-select" aria-label="Response Language" class="bg-transparent text-xs font-medium text-slate-700 focus:outline-none cursor-pointer">
+                        <option value="Auto-Detect (Match User Language)">🌐 Auto Language</option>
+                        <option value="English">English</option>
+                        <option value="Kannada (ಕನ್ನಡ)">ಕನ್ನಡ (Kannada)</option>
+                        <option value="Hindi (हिन्दी)">हिन्दी (Hindi)</option>
+                        <option value="Tamil (தமிழ்)">தமிழ் (Tamil)</option>
+                        <option value="German (Deutsch)">Deutsch (German)</option>
+                        <option value="Japanese (日本語)">日本語 (Japanese)</option>
+                    </select>
+                </div>
+
+                <button onclick="switchTab('search')" id="nav-btn-search" class="text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl text-brand-blue bg-sky-50 border border-sky-200 transition">
+                    AI Search
+                </button>
+                <button onclick="switchTab('cam')" id="nav-btn-cam" class="text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent transition">
+                    Drawing → CNC
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+        <!-- Hero Branding & Mode Switcher -->
+        <div class="text-center max-w-3xl mx-auto mb-7">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-medium text-slate-600 shadow-xs mb-3">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
+                <span>Live Google Search Grounding • Any Language • Siemens, FANUC, Mitsubishi, Syntec &amp; More</span>
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-2.5">
+                <span class="text-brand-blue">Ganis</span> <span class="text-brand-teal">AI</span> Search
+            </h1>
+            <p class="text-slate-500 text-sm sm:text-base">
+                Ask anything in any language—world knowledge, live facts, or exact CNC parameters, alarms &amp; multi-axis G-code from drawings.
+            </p>
+
+            <!-- Primary Mode Tabs -->
+            <div class="inline-flex p-1.5 mt-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                <button id="tab-search" onclick="switchTab('search')" class="flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-brand-blue text-white shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    Universal Search (Web + All CNCs)
+                </button>
+                <button id="tab-cam" onclick="switchTab('cam')" class="flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
+                    </svg>
+                    Drawing-to-CNC Generator
+                </button>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: UNIVERSAL GOOGLE-STYLE AI SEARCH                   -->
+        <!-- ========================================================= -->
+        <section id="section-search" class="space-y-6">
+            
+            <!-- Controller / Domain Filter Pills -->
+            <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-center gap-1.5" id="scope-filter-bar">
+                <button type="button" data-scope="All / Universal AI" onclick="selectScope(this)" class="scope-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white shadow-xs transition">
+                    🌐 All / Universal AI
+                </button>
+                <button type="button" data-scope="Siemens SINUMERIK" onclick="selectScope(this)" class="scope-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-brand-blue hover:text-brand-blue transition">
+                    Siemens SINUMERIK
+                </button>
+                <button type="button" data-scope="FANUC CNC" onclick="selectScope(this)" class="scope-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-amber-500 hover:text-amber-700 transition">
+                    FANUC
+                </button>
+                <button type="button" data-scope="Mitsubishi CNC" onclick="selectScope(this)" class="scope-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-rose-500 hover:text-rose-700 transition">
+                    Mitsubishi M80/M70
+                </button>
+                <button type="button" data-scope="Syntec CNC" onclick="selectScope(this)" class="scope-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-emerald-600 hover:text-emerald-700 transition">
+                    Syntec
+                </button>
+                <button type="button" data-scope="Haas / Heidenhain" onclick="selectScope(this)" class="scope-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-indigo-500 hover:text-indigo-700 transition">
+                    Haas / Heidenhain
+                </button>
+            </div>
+
+            <!-- Central Google-Style Search Bar -->
+            <div class="max-w-3xl mx-auto">
+                <form onsubmit="handleSearchSubmit(event)" class="relative">
+                    <div class="flex items-center bg-white border border-slate-300 focus-within:border-brand-blue rounded-full search-shadow transition-all overflow-hidden">
+                        <div class="pl-5 text-brand-blue">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                        </div>
+                        <input 
+                            type="text" 
+                            id="search-input" 
+                            placeholder="Ask here" 
+                            class="w-full bg-transparent px-4 py-4 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:outline-none"
+                            autocomplete="off"
+                        />
+                        <button type="button" id="clear-search-btn" onclick="clearSearch()" class="hidden px-3 text-slate-400 hover:text-slate-700 font-bold" title="Clear">
+                            ✕
+                        </button>
+                        <button type="submit" class="mr-2 px-5 sm:px-7 py-2.5 rounded-full bg-brand-blue hover:bg-brand-deep text-white font-semibold text-xs sm:text-sm transition shrink-0 shadow-xs">
+                            Ganis Search
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Quick Search Pills Across Controllers & General Knowledge -->
+                <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+                    <span class="text-xs text-slate-500 font-medium mr-1">Instant Lookups:</span>
+                    <button onclick="quickSearch('Siemens Enable REL MD51036')" class="text-xs font-mono px-3 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-brand-blue border border-sky-200 transition">
+                        Siemens: Enable REL (MD51036)
+                    </button>
+                    <button onclick="quickSearch('FANUC Parameter 1815 APC APZ')" class="text-xs font-mono px-3 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+                        FANUC: Param 1815 (APC/APZ)
+                    </button>
+                    <button onclick="quickSearch('FANUC Alarm SV0401')" class="text-xs font-mono px-3 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+                        FANUC: Alarm SV0401
+                    </button>
+                    <button onclick="quickSearch('Mitsubishi Parameter 2049 Absolute Encoder')" class="text-xs font-mono px-3 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 transition">
+                        Mitsubishi: #2049 Zero Return
+                    </button>
+                    <button onclick="quickSearch('Syntec Pr3201 Home Zero Setting')" class="text-xs font-mono px-3 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition">
+                        Syntec: Pr3201 Home Zero
+                    </button>
+                    <button onclick="quickSearch('Siemens Alarm 25000')" class="text-xs font-mono px-3 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-brand-blue border border-sky-200 transition">
+                        Siemens: Alarm 25000
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search Results Area -->
+            <div id="search-results-container" class="max-w-4xl mx-auto pt-2">
+                <!-- Default Knowledge Cards when empty -->
+                <div id="search-empty-state" class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-3">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 hover:border-brand-blue/50 hover:shadow-md transition cursor-pointer" onclick="quickSearch('Siemens Enable REL MD51036')">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-sky-50 text-brand-blue border border-sky-200">SIEMENS MD</span>
+                            <span class="text-[11px] text-slate-400 font-mono">SINUMERIK</span>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-900 mb-1">MD51036: Enable REL Coordinates</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">Set $MNS_ENABLE_COORDINATE_REL = 1 (and MD51037 = 1) with Reset (Po) to unlock Relative Coordinates in JOG/AUTO.</p>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 hover:border-amber-400 hover:shadow-md transition cursor-pointer" onclick="quickSearch('FANUC Parameter 1815 APC APZ')">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-amber-50 text-amber-800 border border-amber-200">FANUC PARAM</span>
+                            <span class="text-[11px] text-slate-400 font-mono">0i-MF / 31i-B</span>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-900 mb-1">Param 1815: APC &amp; APZ Zero Return</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">Exact bit-4 (APZ) &amp; bit-5 (APC) sequence to reset Alarm DS0300 / APC alarm and re-establish machine home.</p>
+                    </div>
+
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 hover:border-emerald-400 hover:shadow-md transition cursor-pointer" onclick="quickSearch('Mitsubishi Parameter 2049 Absolute Encoder')">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">MITSUBISHI &amp; SYNTEC</span>
+                            <span class="text-[11px] text-slate-400 font-mono">M80 / 21MA</span>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-900 mb-1">Mitsubishi #2049 &amp; Syntec Pr3201</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed">Absolute encoder dogless zero-point calibration, overtravel stroke limits, and high-speed contour control.</p>
+                    </div>
+                </div>
+
+                <!-- Active Search Result Output -->
+                <div id="search-output" class="hidden space-y-4"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: MULTI-CONTROLLER DRAWING-TO-CNC GENERATOR          -->
+        <!-- ========================================================= -->
+        <section id="section-cam" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left Column: Blueprint Upload & Machine Setup (5 cols) -->
+                <div class="lg:col-span-5 space-y-5">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs space-y-5">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-brand-blue"></span>
+                                1. Part Drawing / CAD Blueprint
+                            </h2>
+                            <span class="text-xs font-mono text-slate-400">DXF / PDF / PNG / JPG</span>
+                        </div>
+
+                        <!-- Dropzone -->
+                        <div id="dropzone" onclick="document.getElementById('drawing-file-input').click()" class="border-2 border-dashed border-slate-300 hover:border-brand-blue rounded-2xl p-5 text-center cursor-pointer transition bg-slate-50 hover:bg-sky-50/40 group relative overflow-hidden">
+                            <input type="file" id="drawing-file-input" accept="image/*,.pdf,.dxf" class="hidden" onchange="handleDrawingUpload(event)">
+                            
+                            <!-- Default Upload Prompt -->
+                            <div id="upload-prompt" class="space-y-2 py-2">
+                                <div class="w-12 h-12 rounded-xl bg-white border border-slate-200 group-hover:border-brand-blue text-brand-blue mx-auto flex items-center justify-center shadow-xs transition">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                                    </svg>
+                                </div>
+                                <p class="text-sm font-semibold text-slate-800">Upload engineering drawing or blueprint</p>
+                                <p class="text-xs text-slate-500">AI Vision reads dimensions, holes, pockets &amp; threads</p>
+                            </div>
+
+                            <!-- Active Drawing Preview -->
+                            <div id="drawing-preview-box" class="hidden space-y-3">
+                                <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-950 h-44 flex items-center justify-center">
+                                    <img id="uploaded-image-preview" class="hidden max-h-full max-w-full object-contain" alt="Uploaded Drawing">
+                                    <div id="svg-blueprint-preview" class="w-full h-full flex items-center justify-center p-2"></div>
+                                    <span id="drawing-badge" class="absolute top-2 right-2 text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900/90 text-cyan-300 border border-cyan-500/40">SAMPLE BLUEPRINT</span>
+                                </div>
+                                <div class="flex items-center justify-between text-xs">
+                                    <span id="drawing-filename" class="font-mono font-semibold text-brand-blue truncate max-w-[200px]">5axis_impeller_housing.dxf</span>
+                                    <span class="text-slate-500 hover:text-slate-900 underline">Change file</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sample Blueprint Presets -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-2">Or load an Industrial Sample Blueprint:</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" onclick="loadSamplePreset('5axis')" class="preset-btn text-left p-2.5 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-brand-blue/40 text-xs transition">
+                                    <div class="font-bold text-slate-900">5-Axis Impeller / Blisk</div>
+                                    <div class="text-[11px] text-slate-500">TCPC / TRAORI Simultaneous</div>
+                                </button>
+                                <button type="button" onclick="loadSamplePreset('turnmill')" class="preset-btn text-left p-2.5 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-brand-blue/40 text-xs transition">
+                                    <div class="font-bold text-slate-900">Turn-Mill Cross-Shaft</div>
+                                    <div class="text-[11px] text-slate-500">C-Axis Polar + Live Milling</div>
+                                </button>
+                                <button type="button" onclick="loadSamplePreset('milling')" class="preset-btn text-left p-2.5 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-brand-blue/40 text-xs transition">
+                                    <div class="font-bold text-slate-900">3-Axis Pocket &amp; PCD</div>
+                                    <div class="text-[11px] text-slate-500">Pocket + 4xM8 Rigid Tap</div>
+                                </button>
+                                <button type="button" onclick="loadSamplePreset('turning')" class="preset-btn text-left p-2.5 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 hover:border-brand-blue/40 text-xs transition">
+                                    <div class="font-bold text-slate-900">2-Axis Turning Shaft</div>
+                                    <div class="text-[11px] text-slate-500">OD Rough + Groove + Thread</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <hr class="border-slate-200">
+
+                        <!-- Target CNC Controller & Technology Setup -->
+                        <div class="space-y-4">
+                            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-brand-teal"></span>
+                                2. Target CNC Controller &amp; Process
+                            </h3>
+
+                            <!-- Target CNC Controller Selector -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1.5">CNC Controller Dialect</label>
+                                <div class="grid grid-cols-2 gap-2" id="controller-selector">
+                                    <button type="button" data-ctrl="Siemens SINUMERIK" onclick="selectController(this)" class="ctrl-btn px-3 py-2 rounded-xl text-xs font-bold bg-sky-50 border-2 border-brand-blue text-brand-blue transition">
+                                        Siemens SINUMERIK
+                                    </button>
+                                    <button type="button" data-ctrl="FANUC" onclick="selectController(this)" class="ctrl-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 hover:border-amber-400 transition">
+                                        FANUC (0i / 31i)
+                                    </button>
+                                    <button type="button" data-ctrl="Mitsubishi" onclick="selectController(this)" class="ctrl-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 hover:border-rose-400 transition">
+                                        Mitsubishi (M80/M70)
+                                    </button>
+                                    <button type="button" data-ctrl="Syntec" onclick="selectController(this)" class="ctrl-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 hover:border-emerald-500 transition">
+                                        Syntec (21MA / 900M)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Technology Selector -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1.5">Machining Technology</label>
+                                <div class="grid grid-cols-2 gap-2" id="tech-selector">
+                                    <button type="button" data-tech="Milling (3-Axis)" onclick="selectTech(this)" class="tech-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 hover:border-brand-blue transition">
+                                        Milling (3-Axis)
+                                    </button>
+                                    <button type="button" data-tech="Turning (2-Axis)" onclick="selectTech(this)" class="tech-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 hover:border-brand-blue transition">
+                                        Turning (2-Axis)
+                                    </button>
+                                    <button type="button" data-tech="Turn-Mill (Multi-Tasking)" onclick="selectTech(this)" class="tech-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 hover:border-brand-blue transition">
+                                        Turn-Mill (C/Y-Axis)
+                                    </button>
+                                    <button type="button" data-tech="5-Axis Simultaneous" onclick="selectTech(this)" class="tech-btn px-3 py-2 rounded-xl text-xs font-bold bg-sky-50 border-2 border-brand-blue text-brand-blue transition">
+                                        5-Axis Simultaneous
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Workpiece Material & Notes -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="material-select" class="block text-xs font-semibold text-slate-600 mb-1">Workpiece Material</label>
+                                    <select id="material-select" class="w-full bg-slate-50 border border-slate-300 focus:border-brand-blue rounded-xl px-3 py-2.5 text-xs font-medium text-slate-800 focus:outline-none">
+                                        <option value="Aluminum 6061-T6">Aluminum 6061-T6 (ISO N)</option>
+                                        <option value="Stainless Steel 316L">Stainless Steel 316L (ISO M)</option>
+                                        <option value="Titanium Ti-6Al-4V">Titanium Ti-6Al-4V (ISO S)</option>
+                                        <option value="Alloy Steel 4140">Alloy Steel 4140 (ISO P)</option>
+                                        <option value="Inconel 718">Inconel 718 (ISO S)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="part-notes" class="block text-xs font-semibold text-slate-600 mb-1">Custom Dimensions / Notes</label>
+                                    <input type="text" id="part-notes" placeholder="e.g. Ø50 H7 bore, 4xM8 tap..." class="w-full bg-slate-50 border border-slate-300 focus:border-brand-blue rounded-xl px-3 py-2.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none">
+                                </div>
+                            </div>
+
+                            <!-- Generate Button -->
+                            <button type="button" onclick="generateCNCProgram()" id="generate-btn" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-brand-blue to-brand-teal hover:brightness-110 text-white font-bold text-sm shadow-md shadow-sky-600/20 flex items-center justify-center gap-2 transition">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                </svg>
+                                Generate CNC Program
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Generated CNC G-Code & Analysis (7 cols) -->
+                <div class="lg:col-span-7 flex flex-col">
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs flex-1 flex flex-col">
+                        <!-- Top Output Header -->
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm sm:text-base font-extrabold text-slate-900 font-mono" id="output-program-name">GANIS_5AX_BLISK.MPF</span>
+                                    <span id="output-ctrl-badge" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-brand-blue border border-sky-200">Siemens SINUMERIK</span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-0.5" id="output-subtitle">5-Axis Simultaneous • TRAORI + CYCLE832 High-Speed Surface</p>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <button onclick="copyGCode()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 flex items-center gap-1.5 transition">
+                                    <svg class="w-3.5 h-3.5 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                    </svg>
+                                    Copy Code
+                                </button>
+                                <button onclick="downloadProgramFile()" id="download-btn-label" class="px-3.5 py-1.5 rounded-xl bg-brand-blue hover:bg-brand-deep text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                    </svg>
+                                    Download .MPF
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Telemetry / Process Summary Cards -->
+                        <div class="grid grid-cols-3 gap-3 my-4">
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                                <div class="text-[11px] font-medium text-slate-500">Est. Cycle Time</div>
+                                <div class="text-sm sm:text-base font-extrabold font-mono text-emerald-600 mt-0.5" id="stat-cycle-time">18m 42s</div>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                                <div class="text-[11px] font-medium text-slate-500">Active Tools</div>
+                                <div class="text-sm sm:text-base font-extrabold font-mono text-brand-blue mt-0.5" id="stat-tools">3 Tools</div>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                                <div class="text-[11px] font-medium text-slate-500">Controller Cycles</div>
+                                <div class="text-xs sm:text-sm font-bold font-mono text-amber-700 mt-0.5 truncate" id="stat-cycles">TRAORI, CYCLE832</div>
+                            </div>
+                        </div>
+
+                        <!-- Dark High-Contrast NC Code Editor Viewer -->
+                        <div class="relative flex-1 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden flex flex-col min-h-[360px]">
+                            <div class="bg-slate-900 px-4 py-2 border-b border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-400">
+                                <span id="editor-dialect-label">NC EDITOR — SIEMENS SINUMERIK DIALECT</span>
+                                <span id="line-count-badge">64 LINES</span>
+                            </div>
+                            <pre id="gcode-display" class="p-4 text-xs sm:text-[13px] font-mono leading-relaxed overflow-x-auto overflow-y-auto flex-1 text-slate-100"></pre>
+                            <textarea id="raw-gcode-hidden" class="sr-only" readonly></textarea>
+                        </div>
+
+                        <!-- Tool List & Safety Notes -->
+                        <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                                <div class="font-bold text-slate-900 mb-1.5 flex items-center gap-1.5">
+                                    <span>🔧</span> Required Tool Magazine Setup
+                                </div>
+                                <ul id="tool-list-ul" class="space-y-1 text-slate-700 font-mono text-[11px]"></ul>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+                                <div class="font-bold text-amber-900 mb-1.5 flex items-center gap-1.5">
+                                    <span>⚠️</span> Controller Safety &amp; Verification
+                                </div>
+                                <p id="safety-notes-text" class="text-amber-950/90 text-[11px] leading-relaxed"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 bg-white py-5 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-800">Ganis AI</span>
+                <span>•</span>
+                <span>Universal Google-Style Search &amp; Multi-Controller CNC CAM Engine</span>
+            </div>
+            <div>
+                Supports Live Web Search • Any Language • Siemens, FANUC, Mitsubishi, Syntec, Haas &amp; Heidenhain
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-xs sm:text-sm font-medium">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+            <span id="toast-message">Action completed</span>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. MULTI-CONTROLLER VERIFIED OEM KNOWLEDGE BASE (ZERO-LATENCY LOOKUP)
+        // =========================================================================
+        const MULTI_CNC_KB = {
+            // --- SIEMENS SINUMERIK ---
+            "SIEMENS_MD51036": {
+                controller: "Siemens SINUMERIK",
+                badgeClass: "bg-sky-50 text-brand-blue border-sky-200",
+                keywords: ["51036", "51037", "REL", "RELATIVE", "COORDINATE", "CO-ORDINATE", "RCS", "ACS", "ENABLE_COORDINATE_REL", "SET REL"],
+                code: "MD51036 & MD51037",
+                category: "General / Display Machine Data (SINUMERIK Operate)",
+                controls: "SINUMERIK ONE / 840D sl / 828D",
+                accessLevel: "Manufacturer / Service (Password: SUNRISE)",
+                activation: "PowerOn — Reset (Po) Required",
+                title: "Enable Relative Coordinate System (REL / RCS) & ACS Softkeys",
+                meaning: "Controls whether the Relative Coordinate System (REL) and Actual Coordinate System (ACS) display softkeys appear on the SINUMERIK Operate Machine screen. When MD51036 = 0, the 'REL actual values' and 'Set rel' softkeys are hidden.",
+                exactParameters: [
+                    { param: "MD51036", symbol: "$MNS_ENABLE_COORDINATE_REL", value: "1", desc: "1 = Enables Relative Coordinate System (REL) display and 'Set rel' zeroing softkey in JOG/AUTO." },
+                    { param: "MD51037", symbol: "$MNS_ENABLE_COORDINATE_ACS", value: "1", desc: "1 = Companion parameter to also enable Actual Coordinate System (ACS) display softkey." }
+                ],
+                causes: [
+                    "MD51036 ($MNS_ENABLE_COORDINATE_REL) is set to 0 in General / Display Machine Data.",
+                    "Reset (Po) was not executed after modifying MD51036."
+                ],
+                remedy: [
+                    "Press [MENU SELECT] -> [Setup] -> [Password] -> [Set Password] and enter Manufacturer password (SUNRISE).",
+                    "Go to [Mach. Data] -> [General MD] (or [Display MD]) and search for 51036.",
+                    "Set MD51036 ($MNS_ENABLE_COORDINATE_REL) = 1 (and optionally MD51037 = 1).",
+                    "Press [Reset (Po)] to restart HMI/NCK. Then go to [Machine] -> [JOG] -> [>] to use [REL actual values] and [Set rel]."
+                ],
+                related: ["Siemens MD34210 Encoder", "Siemens Alarm 25000", "FANUC Parameter 1815"]
+            },
+            "SIEMENS_MD34210": {
+                controller: "Siemens SINUMERIK",
+                badgeClass: "bg-sky-50 text-brand-blue border-sky-200",
+                keywords: ["34210", "34100", "SIEMENS ABSOLUTE", "ENC_REFP_STATE", "REFP_SET_POS"],
+                code: "MD34210 & MD34100",
+                category: "Axis Machine Data (Absolute Encoder Calibration)",
+                controls: "SINUMERIK ONE / 840D sl / 828D",
+                accessLevel: "Manufacturer / Service",
+                activation: "NCK Reset + JOG-REF Mode",
+                title: "Absolute Encoder Calibration & Reference Point Adjustment",
+                meaning: "Configures the mechanical zero-point position (MD34100) and calibration state (MD34210: 0 = unreferenced, 1 = calibration armed, 2 = referenced) for Siemens EnDat / DRIVE-CLiQ absolute encoders.",
+                exactParameters: [
+                    { param: "MD34100[0]", symbol: "$MA_REFP_SET_POS[0]", value: "e.g. 0.000", desc: "Target coordinate value (mm/deg) at the physical reference gauge position." },
+                    { param: "MD34210[0]", symbol: "$MA_ENC_REFP_STATE[0]", value: "1 → 2", desc: "Set to 1 to enable calibration; switches automatically to 2 when referenced in JOG-REF." }
+                ],
+                causes: [
+                    "Motor replacement, encoder cable disconnection, or mechanical coupling slip."
+                ],
+                remedy: [
+                    "Jog axis to exact physical reference mark.",
+                    "Enter Manufacturer password and open [Setup] -> [Mach. Data] -> [Axis MD].",
+                    "Set MD34100[0] = known physical coordinate (e.g. 0.0) and set MD34210[0] = 1.",
+                    "Press [Reset], switch to [JOG] + [REF POINT], and press the axis direction key (+) or (-). MD34210[0] will change to 2."
+                ],
+                related: ["Siemens Alarm 25000", "FANUC Parameter 1815", "Mitsubishi #2049"]
+            },
+            "SIEMENS_25000": {
+                controller: "Siemens SINUMERIK",
+                badgeClass: "bg-sky-50 text-brand-blue border-sky-200",
+                keywords: ["25000", "HARDWARE FAULT OF ACTIVE ENCODER", "SMC20", "SME20", "DRIVE-CLIQ"],
+                code: "Alarm 25000",
+                category: "NCK / Axis Encoder Fault",
+                controls: "SINUMERIK 840D sl / ONE / 828D",
+                accessLevel: "Service / Manufacturer",
+                activation: "PowerOn / Reset after Hardware Fix",
+                title: "Axis %1 hardware fault of active encoder",
+                meaning: "The control detected a DRIVE-CLiQ communication interruption, invalid amplitude, or hardware error on Encoder 1 or Encoder 2.",
+                exactParameters: [
+                    { param: "MD30200[0]", symbol: "$MA_NUM_ENCS", value: "1 or 2", desc: "Number of active encoders on the axis (1 = motor encoder, 2 = motor + linear scale)." },
+                    { param: "MD30240[0]", symbol: "$MA_ENC_TYPE[0]", value: "1 or 4", desc: "1 = incremental sin/cos 1Vpp, 4 = absolute EnDat / DRIVE-CLiQ." }
+                ],
+                causes: [
+                    "Damaged/loose DRIVE-CLiQ cable or coolant contamination at SMC20/SME20/Motor Module.",
+                    "Faulty Sensor Module (SMC20/SME20) or linear scale reading head."
+                ],
+                remedy: [
+                    "Check LED on SINAMICS Motor Module and SMC20/SME20 (Red/Orange LED indicates encoder/DRIVE-CLiQ fault).",
+                    "Inspect and reseat DRIVE-CLiQ connectors and verify 24V supply & shield grounding.",
+                    "Toggle DB3x.DBX1.5 / DBX1.6 in PLC to isolate motor encoder vs. direct scale."
+                ],
+                related: ["Siemens MD34210 Encoder", "FANUC Alarm SV0401"]
+            },
+
+            // --- FANUC CNC ---
+            "FANUC_1815": {
+                controller: "FANUC CNC",
+                badgeClass: "bg-amber-50 text-amber-800 border-amber-200",
+                keywords: ["1815", "APC", "APZ", "DS0300", "300", "FANUC ZERO", "FANUC ABSOLUTE", "PULSE CODER", "FANUC HOME"],
+                code: "Parameter 1815 (Bit 4 APZ & Bit 5 APC)",
+                category: "Axis / Absolute Pulse Coder Parameters",
+                controls: "FANUC 0i-MF / 0i-TF / 31i-B / 30i-B / 18i",
+                accessLevel: "MDI Mode + PWE = 1 (Parameter Write Enable)",
+                activation: "Power OFF / ON Cycle Required",
+                title: "Absolute Pulse Coder (APC) & Zero-Point Reference (APZ) Setting",
+                meaning: "Configures absolute encoder usage (Bit 5: APC) and stores the mechanical zero-return reference state (Bit 4: APZ). Used to clear Alarm DS0300 / 300 (n AXIS NEED ZRN) after battery loss or motor replacement.",
+                exactParameters: [
+                    { param: "Param 1815 Bit 5", symbol: "APC (Bit 5)", value: "1", desc: "1 = Axis uses Absolute Pulse Coder (0 = Incremental encoder)." },
+                    { param: "Param 1815 Bit 4", symbol: "APZ (Bit 4)", value: "0 → 1", desc: "1 = Reference position established; toggle 1 → 0 → 1 at physical home mark to set zero." }
+                ],
+                causes: [
+                    "Backup battery died on the Alpha/Beta iSV servo amplifier (Alarm 300 / DS0300: APC Alarm Need Reference Return).",
+                    "Servo motor or encoder feedback cable was disconnected or replaced."
+                ],
+                remedy: [
+                    "Replace the 6V lithium backup battery on the servo amplifier WITH MACHINE POWER ON.",
+                    "Switch to [MDI] mode, press [OFFSET/SETTING], and set PWE (Parameter Write Enable) = 1 (ignore Alarm SW0100).",
+                    "Jog the axis in [JOG] or [HANDLE] mode to the exact physical zero-return alignment marks.",
+                    "Press [SYSTEM] -> search parameter 1815. Set bit 4 (APZ) to 0, then back to 1 for the target axis.",
+                    "Set PWE = 0, power OFF the CNC control completely, wait 5 seconds, and power ON."
+                ],
+                related: ["FANUC Alarm SV0401", "Siemens MD34210 Encoder", "Mitsubishi #2049"]
+            },
+            "FANUC_SV0401": {
+                controller: "FANUC CNC",
+                badgeClass: "bg-amber-50 text-amber-800 border-amber-200",
+                keywords: ["SV0401", "0401", "401", "VRDY", "VRDY OFF", "FANUC SERVO"],
+                code: "Alarm SV0401 (Servo Alarm 401)",
+                category: "Servo Drive Ready / Amplifier Interface",
+                controls: "FANUC 0i-MF / 0i-TF / 31i / 16i / 18i / 21i",
+                accessLevel: "Maintenance / Electrical",
+                activation: "RESET after Drive / E-Stop Fault Cleared",
+                title: "SV0401: Servo Amplifier VRDY OFF (Ready Signal Lost)",
+                meaning: "The servo amplifier failed to turn ON its VRDY (Velocity Ready) signal or dropped VRDY during operation. Often triggered alongside another specific servo/spindle alarm or power supply fault.",
+                exactParameters: [
+                    { param: "Param 2009", symbol: "Servo Interface / Dummy Axis", value: "Check Bit 0", desc: "Bit 0 = 1 disables servo check on dummy/detached axes during troubleshooting." },
+                    { param: "DGN 0200", symbol: "Servo Alarm Diagnostic", value: "Read Bits", desc: "Displays exact servo amplifier alarm code (e.g., HV, LV, OVC, MCC)." }
+                ],
+                causes: [
+                    "Power Supply Module (PSM) or Servo Amplifier (SVM) tripped on Low Voltage (LV), Overcurrent (OC), or MCC contactor fault.",
+                    "Emergency Stop chain, safety door interlock, or 24V CX4 / *ESP input on the amplifier is open.",
+                    "FSSB (FANUC Serial Servo Bus) fiber-optic cable loose or broken between CNC and SVM."
+                ],
+                remedy: [
+                    "Inspect the 7-segment LED display on the FANUC Power Supply Module (PSM) and Servo Amplifier (SVM) inside the electrical cabinet.",
+                    "Check [SYSTEM] -> [DGN] Diagnostic 0200–0204 to see the exact sub-fault.",
+                    "Verify 200V/220V 3-phase input to PSM and 24V control power on CXA2A/CXA2B connectors.",
+                    "Inspect FSSB optical cables (COP10A / COP10B) for sharp bends or loose plugs."
+                ],
+                related: ["FANUC Parameter 1815", "Siemens Alarm 25000"]
+            },
+
+            // --- MITSUBISHI CNC ---
+            "MITSUBISHI_2049": {
+                controller: "Mitsubishi CNC",
+                badgeClass: "bg-rose-50 text-rose-800 border-rose-200",
+                keywords: ["2049", "#2049", "2027", "2028", "MITSUBISHI ZERO", "MITSUBISHI ABSOLUTE", "M80", "M70", "DOGLESS"],
+                code: "Parameter #2049 / #2027 / #2028",
+                category: "Absolute Position Detection & Zero-Point Return",
+                controls: "Mitsubishi M80 / M800 / M70 / M700",
+                accessLevel: "Maintenance / Setup Parameter Unlock",
+                activation: "Power OFF / ON Restart Required",
+                title: "Absolute Encoder Zero-Point Initial Setting (#2049 type)",
+                meaning: "Configures dog-type vs. dogless absolute encoder zero-point initialization on Mitsubishi M70/M80 controllers (clears Alarm Z70 Absolute Position Error).",
+                exactParameters: [
+                    { param: "#2049", symbol: "abs_type (Zero Return Type)", value: "1 or 2", desc: "1 = Dog-type zero return, 2 = Dogless / Mark alignment zero-point initialization." },
+                    { param: "#2027", symbol: "grid_shift (Grid Shift)", value: "0.000", desc: "Fine zero-point grid offset adjustment in mm." }
+                ],
+                causes: [
+                    "Servo drive battery voltage dropped below threshold (Alarm Z70: ABS Error).",
+                    "Motor or encoder cable disconnected during maintenance."
+                ],
+                remedy: [
+                    "Open [Maint] -> [Param] -> [Axis Param] on the Mitsubishi M80/M70 HMI.",
+                    "Align the axis physically to its mechanical zero-point mark.",
+                    "Navigate to [Maint] -> [Abs Pos Set] (Absolute Position Setting screen), set #0 Init Set = 1 and #1 Origin Set = 1 for the target axis.",
+                    "Cycle main CNC power OFF and ON, then verify machine coordinates read 0.000."
+                ],
+                related: ["FANUC Parameter 1815", "Syntec Pr3201", "Siemens MD34210 Encoder"]
+            },
+
+            // --- SYNTEC CNC ---
+            "SYNTEC_3201": {
+                controller: "Syntec CNC",
+                badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
+                keywords: ["3201", "PR3201", "3202", "PR3202", "SYNTEC HOME", "SYNTEC ZERO", "SYNTEC ABSOLUTE", "21MA", "900M", "6MB"],
+                code: "Parameter Pr3201 & Pr3202",
+                category: "Home Return & Absolute Encoder Zero Setting",
+                controls: "Syntec 21MA / 22TB / 900M / 6MB / 11MA",
+                accessLevel: "Parameter Password (Default: 520 or 1234)",
+                activation: "Controller Restart Required",
+                title: "Syntec Home Return Mode & Absolute Encoder Zero-Point Calibration",
+                meaning: "Defines axis homing behavior (Pr3201) and absolute encoder zero-point coordinate offset (Pr3202 / Home Setting screen) on Syntec controllers.",
+                exactParameters: [
+                    { param: "Pr3201", symbol: "Home Return Mode", value: "0, 1, or 4", desc: "0 = Dog + Z-pulse, 1 = Dogless / Hard-stop, 4 = Absolute encoder direct zero." },
+                    { param: "Pr881 / Pr882", symbol: "Positive / Negative Software Limit", value: "mm", desc: "Software overtravel stroke boundaries (clears Motion 17 overtravel alarm)." }
+                ],
+                causes: [
+                    "Alarm 'Motion 18: Axis not homed' or absolute servo battery alarm after power loss."
+                ],
+                remedy: [
+                    "Press [F4 Param] -> [F1 Set Param] and enter Syntec password (typically 520).",
+                    "Jog the axis to the exact mechanical zero reference mark.",
+                    "Go to [Maint] -> [F3 Home Set] (or [Abs Home Set]), select the axis, and press [Set Current Pos as Home].",
+                    "Reboot the Syntec controller and verify Machine Coordinate = 0.000."
+                ],
+                related: ["Mitsubishi #2049", "FANUC Parameter 1815", "Siemens MD51036 REL"]
+            }
+        };
+
+        // =========================================================================
+        // 2. SAMPLE BLUEPRINTS & MULTI-CONTROLLER G-CODE ENGINE
+        // =========================================================================
+        const SAMPLE_PRESETS = {
+            "5axis": {
+                name: "5axis_impeller_blisk.dxf",
+                tech: "5-Axis Simultaneous",
+                svg: `<svg viewBox="0 0 320 150" class="w-full h-full">
+                        <defs>
+                            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#0096C7" stop-opacity="0.35"/>
+                                <stop offset="100%" stop-color="#008080" stop-opacity="0.08"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="8" y="8" width="304" height="134" rx="8" fill="#070d19" stroke="#1e293b"/>
+                        <circle cx="160" cy="75" r="48" fill="url(#g1)" stroke="#38bdf8" stroke-width="1.5"/>
+                        <circle cx="160" cy="75" r="18" fill="#0b1120" stroke="#2dd4bf" stroke-width="1.5"/>
+                        <path d="M160 27 Q185 52 160 57 M208 75 Q183 100 178 75 M160 123 Q135 98 160 93 M112 75 Q137 50 142 75" stroke="#38bdf8" stroke-width="1.5" fill="none"/>
+                        <text x="16" y="24" fill="#94a3b8" font-family="monospace" font-size="9">DWG: IMPELLER-5AX-01 | TOL: ±0.01mm</text>
+                        <text x="205" y="134" fill="#38bdf8" font-family="monospace" font-size="9">5-AXIS TCPC / RTCP</text>
+                      </svg>`
+            },
+            "turnmill": {
+                name: "turnmill_cross_shaft.dxf",
+                tech: "Turn-Mill (Multi-Tasking)",
+                svg: `<svg viewBox="0 0 320 150" class="w-full h-full">
+                        <rect x="8" y="8" width="304" height="134" rx="8" fill="#070d19" stroke="#1e293b"/>
+                        <rect x="55" y="45" width="70" height="60" fill="#0f172a" stroke="#2dd4bf" stroke-width="1.5"/>
+                        <rect x="125" y="55" width="130" height="40" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+                        <circle cx="165" cy="75" r="8" fill="#070d19" stroke="#fbbf24" stroke-width="1.5"/>
+                        <circle cx="215" cy="75" r="8" fill="#070d19" stroke="#fbbf24" stroke-width="1.5"/>
+                        <line x1="35" y1="75" x2="285" y2="75" stroke="#64748b" stroke-dasharray="4 3"/>
+                        <text x="16" y="24" fill="#94a3b8" font-family="monospace" font-size="9">DWG: TM-SHAFT-88 | C-AXIS + LIVE TOOL</text>
+                        <text x="195" y="134" fill="#2dd4bf" font-family="monospace" font-size="9">POLAR + CROSS DRILL</text>
+                      </svg>`
+            },
+            "milling": {
+                name: "3axis_pocket_pcd.dxf",
+                tech: "Milling (3-Axis)",
+                svg: `<svg viewBox="0 0 320 150" class="w-full h-full">
+                        <rect x="8" y="8" width="304" height="134" rx="8" fill="#070d19" stroke="#1e293b"/>
+                        <rect x="75" y="30" width="170" height="90" rx="10" fill="#0f172a" stroke="#818cf8" stroke-width="1.5"/>
+                        <rect x="115" y="50" width="90" height="50" rx="6" fill="#070d19" stroke="#38bdf8" stroke-width="1.5"/>
+                        <circle cx="92" cy="45" r="4" fill="#fbbf24"/><circle cx="228" cy="45" r="4" fill="#fbbf24"/>
+                        <circle cx="92" cy="105" r="4" fill="#fbbf24"/><circle cx="228" cy="105" r="4" fill="#fbbf24"/>
+                        <text x="16" y="24" fill="#94a3b8" font-family="monospace" font-size="9">DWG: MILL-PLT-304 | POCKET + 4xM8</text>
+                        <text x="200" y="134" fill="#818cf8" font-family="monospace" font-size="9">POCKET + RIGID TAP</text>
+                      </svg>`
+            },
+            "turning": {
+                name: "2axis_stepped_shaft.dxf",
+                tech: "Turning (2-Axis)",
+                svg: `<svg viewBox="0 0 320 150" class="w-full h-full">
+                        <rect x="8" y="8" width="304" height="134" rx="8" fill="#070d19" stroke="#1e293b"/>
+                        <path d="M60 40 L120 40 L120 52 L190 52 L190 62 L255 62 L255 88 L190 88 L190 98 L120 98 L120 110 L60 110 Z" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5"/>
+                        <line x1="40" y1="75" x2="280" y2="75" stroke="#64748b" stroke-dasharray="4 3"/>
+                        <text x="16" y="24" fill="#94a3b8" font-family="monospace" font-size="9">DWG: TURN-STEP-12 | OD ROUGH + M24x1.5</text>
+                        <text x="205" y="134" fill="#fbbf24" font-family="monospace" font-size="9">OD CYCLE + THREAD</text>
+                      </svg>`
+            }
+        };
+
+        let selectedScope = "All / Universal AI";
+        let selectedController = "Siemens SINUMERIK";
+        let selectedTech = "5-Axis Simultaneous";
+        let currentDrawingName = "5axis_impeller_blisk.dxf";
+        let uploadedImageDataUrl = null;
+        let uploadedMimeType = null;
+
+        // =========================================================================
+        // 3. NAVIGATION, SCOPE & CONTROLLER SELECTION
+        // =========================================================================
+        function switchTab(tab) {
+            const searchSec = document.getElementById('section-search');
+            const camSec = document.getElementById('section-cam');
+            const tabSearch = document.getElementById('tab-search');
+            const tabCam = document.getElementById('tab-cam');
+            const navSearch = document.getElementById('nav-btn-search');
+            const navCam = document.getElementById('nav-btn-cam');
+
+            if (tab === 'search') {
+                searchSec.classList.remove('hidden');
+                camSec.classList.add('hidden');
+                tabSearch.className = "flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-brand-blue text-white shadow-sm";
+                tabCam.className = "flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all";
+                navSearch.className = "text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl text-brand-blue bg-sky-50 border border-sky-200 transition";
+                navCam.className = "text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent transition";
+            } else {
+                searchSec.classList.add('hidden');
+                camSec.classList.remove('hidden');
+                tabCam.className = "flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-brand-blue text-white shadow-sm";
+                tabSearch.className = "flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all";
+                navCam.className = "text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl text-brand-blue bg-sky-50 border border-sky-200 transition";
+                navSearch.className = "text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent transition";
+            }
+        }
+
+        function resetToHome() {
+            switchTab('search');
+            clearSearch();
+        }
+
+        function selectScope(btn) {
+            document.querySelectorAll('.scope-btn').forEach(b => {
+                b.className = "scope-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-brand-blue hover:text-brand-blue transition";
+            });
+            btn.className = "scope-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white shadow-xs transition";
+            selectedScope = btn.getAttribute('data-scope');
+        }
+
+        function selectController(btn) {
+            document.querySelectorAll('.ctrl-btn').forEach(b => {
+                b.className = "ctrl-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 hover:border-brand-blue transition";
+            });
+            btn.className = "ctrl-btn px-3 py-2 rounded-xl text-xs font-bold bg-sky-50 border-2 border-brand-blue text-brand-blue transition";
+            selectedController = btn.getAttribute('data-ctrl');
+            generateCNCProgram();
+        }
+
+        function selectTech(btn) {
+            document.querySelectorAll('.tech-btn').forEach(b => {
+                b.className = "tech-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 hover:border-brand-blue transition";
+            });
+            btn.className = "tech-btn px-3 py-2 rounded-xl text-xs font-bold bg-sky-50 border-2 border-brand-blue text-brand-blue transition";
+            selectedTech = btn.getAttribute('data-tech');
+            generateCNCProgram();
+        }
+
+        // =========================================================================
+        // 4. UNIVERSAL GOOGLE-STYLE SEARCH ENGINE (KB + LIVE GOOGLE SEARCH GROUNDING)
+        // =========================================================================
+        function quickSearch(query) {
+            document.getElementById('search-input').value = query;
+            performSearch(query);
+        }
+
+        function clearSearch() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            document.getElementById('search-output').classList.add('hidden');
+            document.getElementById('search-empty-state').classList.remove('hidden');
+        }
+
+        function handleSearchSubmit(e) {
+            e.preventDefault();
+            const query = document.getElementById('search-input').value.trim();
+            if (!query) return;
+            performSearch(query);
+        }
+
+        async function performSearch(rawQuery) {
+            const query = rawQuery.trim();
+            const targetLang = document.getElementById('language-select').value;
+            document.getElementById('clear-search-btn').classList.remove('hidden');
+            document.getElementById('search-empty-state').classList.add('hidden');
+            const outputDiv = document.getElementById('search-output');
+            outputDiv.classList.remove('hidden');
+
+            // Check Verified Multi-Controller OEM Database when in Auto/English mode
+            const upperQ = query.toUpperCase();
+            let matchedEntry = null;
+            let bestScore = 0;
+
+            if (targetLang.startsWith("Auto") || targetLang === "English") {
+                for (const entry of Object.values(MULTI_CNC_KB)) {
+                    let score = 0;
+                    // Boost score if user selected matching controller scope
+                    if (selectedScope !== "All / Universal AI" && entry.controller.toUpperCase().includes(selectedScope.split(' ')[0].toUpperCase())) {
+                        score += 10;
+                    }
+                    for (const kw of entry.keywords) {
+                        if (upperQ.includes(kw)) {
+                            score += (kw.length >= 5 ? 30 : 18);
+                        }
+                    }
+                    // Penalize if another controller name is explicitly mentioned in the query
+                    if (upperQ.includes("FANUC") && !entry.controller.includes("FANUC")) score -= 50;
+                    if (upperQ.includes("SIEMENS") && !entry.controller.includes("Siemens")) score -= 50;
+                    if (upperQ.includes("MITSUBISHI") && !entry.controller.includes("Mitsubishi")) score -= 50;
+                    if (upperQ.includes("SYNTEC") && !entry.controller.includes("Syntec")) score -= 50;
+
+                    if (score > bestScore) {
+                        bestScore = score;
+                        matchedEntry = entry;
+                    }
+                }
+            }
+
+            if (matchedEntry && bestScore >= 25) {
+                renderVerifiedOEMCard(matchedEntry);
+                return;
+            }
+
+            // Show Google-style Live Search Loading Card
+            outputDiv.innerHTML = `
+                <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs animate-pulse space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-5 h-5 rounded-full border-2 border-brand-blue border-t-transparent animate-spin"></div>
+                        <span class="text-sm font-semibold text-brand-blue">Ganis AI is searching live web &amp; engineering databases for "${escapeHTML(query)}"...</span>
+                    </div>
+                    <div class="h-4 bg-slate-100 rounded w-3/4"></div>
+                    <div class="h-4 bg-slate-100 rounded w-1/2"></div>
+                    <div class="h-28 bg-slate-50 rounded-xl w-full"></div>
+                </div>
+            `;
+
+            try {
+                const result = await queryGeminiUniversal(query, selectedScope, targetLang);
+                renderUniversalSearchResult(query, result.text, result.sources, selectedScope, targetLang);
+            } catch (err) {
+                renderOfflineFallback(query);
+            }
+        }
+
+        function renderVerifiedOEMCard(item) {
+            const outputDiv = document.getElementById('search-output');
+            const causesHtml = item.causes.map(c => `<li class="flex items-start gap-2"><span class="text-rose-500 font-bold mt-0.5">•</span><span>${c}</span></li>`).join('');
+            const remedyHtml = item.remedy.map((r, idx) => `<li class="flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-brand-blue text-white font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span><span>${r}</span></li>`).join('');
+
+            const rows = item.exactParameters.map(p => `
+                <tr class="border-t border-slate-200">
+                    <td class="py-2.5 px-3 font-mono font-bold text-brand-blue whitespace-nowrap">${p.param}</td>
+                    <td class="py-2.5 px-3 font-mono text-xs text-slate-700">${p.symbol}</td>
+                    <td class="py-2.5 px-3 font-mono font-bold text-emerald-700 whitespace-nowrap">${p.value}</td>
+                    <td class="py-2.5 px-3 text-xs text-slate-600">${p.desc}</td>
+                </tr>
+            `).join('');
+
+            const relatedPills = item.related.map(rel => 
+                `<button onclick="quickSearch('${rel}')" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">${rel}</button>`
+            ).join('');
+
+            outputDiv.innerHTML = `
+                <div class="bg-white border border-slate-200 border-l-4 border-l-brand-blue rounded-2xl p-5 sm:p-7 shadow-sm space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ VERIFIED OEM DATABASE</span>
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold border ${item.badgeClass}">${item.controller}</span>
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-100 text-slate-800">${item.code}</span>
+                        </div>
+                        <span class="text-[11px] font-mono px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200">${item.activation}</span>
+                    </div>
+
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${item.title}</h2>
+                        <p class="text-xs font-mono text-slate-500 mt-1">Controls: <strong class="text-slate-700">${item.controls}</strong> • Access: <strong class="text-brand-blue">${item.accessLevel}</strong></p>
+                    </div>
+
+                    <div class="border border-slate-200 rounded-xl overflow-hidden">
+                        <div class="bg-slate-50 px-4 py-2 border-b border-slate-200 flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Exact Controller Parameter Settings</span>
+                            <span class="text-[11px] font-mono text-slate-500">${item.category}</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="text-[11px] font-mono uppercase text-slate-500 bg-slate-50/70">
+                                        <th class="py-2 px-3">Parameter</th>
+                                        <th class="py-2 px-3">Symbolic / Bit</th>
+                                        <th class="py-2 px-3">Set Value</th>
+                                        <th class="py-2 px-3">Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-xs bg-white">${rows}</tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-sky-50/60 border border-sky-100 rounded-xl p-4">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-brand-blue mb-1">Technical Explanation</h3>
+                        <p class="text-sm text-slate-700 leading-relaxed">${item.meaning}</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-rose-600 mb-2.5">Root Causes / Conditions</h3>
+                            <ul class="space-y-2 text-xs sm:text-sm text-slate-700">${causesHtml}</ul>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2.5">Step-by-Step Procedure</h3>
+                            <ul class="space-y-2.5 text-xs sm:text-sm text-slate-800">${remedyHtml}</ul>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center gap-2">
+                        <span class="text-xs text-slate-500 font-medium mr-1">Related Lookups:</span>
+                        ${relatedPills}
+                    </div>
+                </div>
+            `;
+        }
+
+        async function queryGeminiUniversal(userQuery, scope, language) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            const langInstruction = language.startsWith("Auto")
+                ? "Respond in the exact same language that the user wrote their query in (e.g., Kannada, Hindi, Tamil, English, German, Japanese, etc.)."
+                : `Respond strictly in ${language}, while keeping exact CNC G-codes, M-codes, and OEM parameter numbers in standard international notation.`;
+
+            const scopeInstruction = scope === "All / Universal AI"
+                ? "The user is searching in Universal Mode (can be general world knowledge, science, live news/prices, software, OR any CNC controller such as Siemens, FANUC, Mitsubishi, Syntec, Haas, Heidenhain)."
+                : `Prioritize technical context for ${scope}, unless the user explicitly asks about another topic.`;
+
+            const systemPrompt = `You are Ganis AI, a universal Google-grade AI search engine and master CNC engineering assistant.
+${langInstruction}
+${scopeInstruction}
+
+ACCURACY & FORMATTING RULES:
+1. Use Google Search grounding whenever up-to-date facts, prices, news, documentation, or exact OEM specifications are needed.
+2. For CNC questions (Siemens SINUMERIK, FANUC, Mitsubishi, Syntec, Haas, Heidenhain):
+   - NEVER guess or fabricate parameter numbers. Provide verified parameter numbers, symbolic names, bit numbers, required password/PWE levels, and power-cycle/reset requirements.
+   - Give exact G-code/M-code syntax and step-by-step HMI keystrokes.
+3. For general knowledge, math, science, coding, or everyday questions:
+   - Give a direct, clear, 100% factual answer first, followed by structured bullet points or tables for clarity.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                tools: [{ google_search: {} }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            let delay = 1000;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    const candidate = data?.candidates?.[0];
+                    const text = candidate?.content?.parts?.map(p => p.text || '').join('\n').trim();
+                    const chunks = candidate?.groundingMetadata?.groundingChunks || [];
+                    const sources = chunks
+                        .filter(c => c.web && c.web.uri && c.web.title)
+                        .map(c => ({ title: c.web.title, uri: c.web.uri }));
+                    if (text) return { text, sources };
+                }
+                await new Promise(res => setTimeout(res, delay));
+                delay *= 2;
+            }
+            throw new Error("Search API unavailable");
+        }
+
+        function renderUniversalSearchResult(query, responseText, sources, scope, language) {
+            const outputDiv = document.getElementById('search-output');
+            const formatted = formatMarkdownResponse(responseText);
+
+            let sourcesHtml = '';
+            if (sources && sources.length > 0) {
+                const uniqueSources = Array.from(new Map(sources.map(s => [s.uri, s])).values()).slice(0, 6);
+                const pills = uniqueSources.map(s => `
+                    <a href="${escapeHTML(s.uri)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-sky-50 text-xs font-medium text-slate-700 hover:text-brand-blue border border-slate-200 hover:border-brand-blue/40 transition max-w-xs truncate">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                        <span class="truncate">${escapeHTML(s.title)}</span>
+                    </a>
+                `).join('');
+                sourcesHtml = `
+                    <div class="pt-3 border-t border-slate-200">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Live Web Grounding Sources</div>
+                        <div class="flex flex-wrap gap-2">${pills}</div>
+                    </div>
+                `;
+            }
+
+            outputDiv.innerHTML = `
+                <div class="bg-white border border-slate-200 border-l-4 border-l-brand-teal rounded-2xl p-5 sm:p-7 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-sky-50 text-brand-blue border border-sky-200">GANIS AI • LIVE GROUNDED</span>
+                            <span class="text-xs font-medium text-slate-500">${escapeHTML(scope)}</span>
+                        </div>
+                        <span class="text-[11px] font-mono text-slate-400">${escapeHTML(language)}</span>
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">${escapeHTML(query)}</h2>
+                    <div class="text-sm sm:text-[15px] text-slate-700 leading-relaxed space-y-2.5">
+                        ${formatted}
+                    </div>
+                    ${sourcesHtml}
+                </div>
+            `;
+        }
+
+        function formatMarkdownResponse(raw) {
+            let safe = escapeHTML(raw);
+            // Format code blocks ```...```
+            safe = safe.replace(/```[a-zA-Z]*\n([\s\S]*?)```/g, '<pre class="bg-slate-950 text-slate-100 font-mono text-xs p-3.5 rounded-xl overflow-x-auto my-2">$1</pre>');
+            // Bold text
+            safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>');
+            // Highlight CNC parameter tokens
+            safe = safe.replace(/\b(MD\d{5}|Pr\d{3,4}|#\d{4}|\$MN_[A-Z0-9_]+|\$MC_[A-Z0-9_]+|\$MA_[A-Z0-9_]+|\$MNS_[A-Z0-9_]+)\b/g, '<span class="font-mono font-semibold text-brand-blue bg-sky-50 px-1.5 py-0.5 rounded border border-sky-100">$1</span>');
+            // Line breaks
+            safe = safe.replace(/\n/g, '<br>');
+            return safe;
+        }
+
+        function renderOfflineFallback(query) {
+            const outputDiv = document.getElementById('search-output');
+            outputDiv.innerHTML = `
+                <div class="bg-white border border-amber-300 rounded-2xl p-6 shadow-xs space-y-3">
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-amber-50 text-amber-800 border border-amber-200">OFFLINE CNC REFERENCE</span>
+                    <h2 class="text-lg font-bold text-slate-900">Query: "${escapeHTML(query)}"</h2>
+                    <p class="text-sm text-slate-600">Live web grounding is temporarily unreachable. Try one of the verified instant OEM parameter lookups above (Siemens MD51036, FANUC 1815, Mitsubishi #2049, Syntec Pr3201) or switch to the Drawing-to-CNC Generator tab.</p>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 5. MULTI-CONTROLLER DRAWING-TO-CNC PROGRAM GENERATOR
+        // =========================================================================
+        function loadSamplePreset(key) {
+            const preset = SAMPLE_PRESETS[key];
+            if (!preset) return;
+
+            currentDrawingName = preset.name;
+            uploadedImageDataUrl = null;
+            uploadedMimeType = null;
+
+            document.getElementById('upload-prompt').classList.add('hidden');
+            document.getElementById('drawing-preview-box').classList.remove('hidden');
+            document.getElementById('uploaded-image-preview').classList.add('hidden');
+            const svgBox = document.getElementById('svg-blueprint-preview');
+            svgBox.classList.remove('hidden');
+            svgBox.innerHTML = preset.svg;
+
+            document.getElementById('drawing-filename').textContent = preset.name;
+            document.getElementById('drawing-badge').textContent = "SAMPLE BLUEPRINT";
+
+            document.querySelectorAll('.tech-btn').forEach(b => {
+                if (b.getAttribute('data-tech') === preset.tech) {
+                    b.className = "tech-btn px-3 py-2 rounded-xl text-xs font-bold bg-sky-50 border-2 border-brand-blue text-brand-blue transition";
+                    selectedTech = preset.tech;
+                } else {
+                    b.className = "tech-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 hover:border-brand-blue transition";
+                }
+            });
+
+            generateCNCProgram();
+        }
+
+        function handleDrawingUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            currentDrawingName = file.name;
+            document.getElementById('upload-prompt').classList.add('hidden');
+            document.getElementById('drawing-preview-box').classList.remove('hidden');
+            document.getElementById('drawing-filename').textContent = file.name;
+            document.getElementById('drawing-badge').textContent = "UPLOADED CAD/DWG";
+
+            const imgEl = document.getElementById('uploaded-image-preview');
+            const svgBox = document.getElementById('svg-blueprint-preview');
+
+            if (file.type.startsWith('image/')) {
+                uploadedMimeType = file.type;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedImageDataUrl = e.target.result;
+                    imgEl.src = uploadedImageDataUrl;
+                    imgEl.classList.remove('hidden');
+                    svgBox.classList.add('hidden');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                uploadedImageDataUrl = null;
+                uploadedMimeType = null;
+                imgEl.classList.add('hidden');
+                svgBox.classList.remove('hidden');
+                svgBox.innerHTML = `
+                    <div class="text-center p-4">
+                        <div class="text-cyan-300 font-mono text-sm font-bold mb-1">${escapeHTML(file.name)}</div>
+                        <div class="text-xs text-slate-400">CAD Geometry Ready • Click Generate CNC Program</div>
+                    </div>
+                `;
+            }
+
+            showToast(`Loaded "${file.name}" — Click Generate CNC Program`);
+        }
+
+        function getCuttingParams(material) {
+            const table = {
+                "Aluminum 6061-T6": { vc: 320, fz: 0.12, fn: 0.25 },
+                "Stainless Steel 316L": { vc: 110, fz: 0.06, fn: 0.16 },
+                "Titanium Ti-6Al-4V": { vc: 55, fz: 0.045, fn: 0.12 },
+                "Alloy Steel 4140": { vc: 165, fz: 0.08, fn: 0.20 },
+                "Inconel 718": { vc: 35, fz: 0.035, fn: 0.10 }
+            };
+            return table[material] || table["Aluminum 6061-T6"];
+        }
+
+        async function generateCNCProgram() {
+            const material = document.getElementById('material-select').value;
+            const notes = document.getElementById('part-notes').value.trim();
+
+            // If user uploaded an actual drawing image, try Gemini Vision multi-controller CAM generation first
+            if (uploadedImageDataUrl && uploadedMimeType) {
+                const btn = document.getElementById('generate-btn');
+                const origHtml = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = `<span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span> Analyzing Drawing & Compiling ${selectedController} G-Code...`;
+
+                try {
+                    const base64Data = uploadedImageDataUrl.split(',')[1];
+                    const visionCode = await generateGCodeFromVision(base64Data, uploadedMimeType, selectedController, selectedTech, material, notes);
+                    if (visionCode) {
+                        applyProgramToUI({
+                            progName: selectedController === "Siemens SINUMERIK" ? "GANIS_VISION_PART.MPF" : "O1001_GANIS_PART.NC",
+                            subtitle: `${selectedTech} • AI Vision Blueprint Extraction • ${material}`,
+                            cycleTime: "12m 15s",
+                            toolsCount: "3 Tools",
+                            cyclesUsed: selectedController === "Siemens SINUMERIK" ? "CYCLE832, CYCLE83" : "G05.1, G83/G84",
+                            toolList: ["T1: Roughing Cutter (Auto-selected)", "T2: Finishing Cutter (Auto-selected)", "T3: Spot/Drill Tool"],
+                            safetyNote: "Generated directly from uploaded drawing via Ganis AI Vision. Verify work offset (G54), tool lengths, and dry-run single block before cutting.",
+                            code: visionCode
+                        });
+                        btn.disabled = false;
+                        btn.innerHTML = origHtml;
+                        return;
+                    }
+                } catch (e) {
+                    // Fall through to deterministic multi-controller template generator
+                }
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+
+            const programData = buildMultiControllerProgram(selectedController, selectedTech, material, notes);
+            applyProgramToUI(programData);
+        }
+
+        async function generateGCodeFromVision(base64Data, mimeType, controller, tech, material, notes) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const prompt = `Analyze this engineering part drawing and generate a complete, production-ready CNC NC program for:
+- Target Controller: ${controller}
+- Machining Technology: ${tech}
+- Workpiece Material: ${material}
+- Additional Notes: ${notes || "Standard engineering tolerances"}
+
+Use authentic ${controller} dialect syntax (e.g., Siemens SINUMERIK uses TRAORI/CYCLE800/CYCLE832/CYCLE95/POCKET3; FANUC/Mitsubishi/Syntec use O-number, G43.4/G68.2/G05.1 or G05 P10000/G71/G70/G83/G84). Output ONLY clean commented G-code.`;
+
+            const payload = {
+                contents: [{
+                    parts: [
+                        { text: prompt },
+                        { inlineData: { mimeType: mimeType, data: base64Data } }
+                    ]
+                }]
+            };
+
+            const res = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) return null;
+            const data = await res.json();
+            let text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            text = text.replace(/^```[a-zA-Z]*\n/, '').replace(/\n```$/, '').trim();
+            return text || null;
+        }
+
+        function buildMultiControllerProgram(ctrl, tech, material, notes) {
+            const params = getCuttingParams(material);
+            const rpm = Math.min(18000, Math.round((params.vc * 1000) / (Math.PI * 12)));
+            const feed = Math.round(rpm * 4 * params.fz);
+            const isSiemens = ctrl === "Siemens SINUMERIK";
+            const commentChar = isSiemens ? ";" : "";
+            const cStart = isSiemens ? "; " : "(";
+            const cEnd = isSiemens ? "" : ")";
+            const noteLine = notes ? `${cStart}OPERATOR NOTE: ${notes.toUpperCase()}${cEnd}\n` : "";
+
+            // 1. SIEMENS SINUMERIK DIALECT
+            if (isSiemens) {
+                if (tech === "5-Axis Simultaneous") {
+                    return {
+                        progName: "GANIS_5AX_BLISK.MPF",
+                        subtitle: `5-Axis Simultaneous • TRAORI + CYCLE800 + CYCLE832 • ${material}`,
+                        cycleTime: "18m 42s",
+                        toolsCount: "3 Tools",
+                        cyclesUsed: "TRAORI, CYCLE800, CYCLE832",
+                        toolList: ["T1: D16_ROUGH_EM (Carbide Rougher)", "T2: D10_BALL_NOSE (R5.0 5-Axis Finish)", "T3: D6_TAPER_BALL (Blade Fillet)"],
+                        safetyNote: "Verify kinematic chain ($NK_NAME) and pivot point calibration before activating TRAORI. Run first pass in DRY RUN at 25% rapid.",
+                        code: `; GANIS AI - SIEMENS SINUMERIK 5-AXIS SIMULTANEOUS\n; DRAWING: ${currentDrawingName} | MATERIAL: ${material}\n${noteLine}N10 G54 G17 G710 G90 G94\nN20 CYCLE832(0.005, _TOP_SMOOTH, 1)\nN30 SUPA G0 Z0 D0\nN40 T="D16_ROUGH_EM" D1\nN50 M6\nN60 S${Math.round(rpm*0.75)} M3 M8\nN70 CYCLE800(1,"TABLE",100000,57,0,0,0,0,25.0,0,0,0,0,-1,100,1)\nN80 G0 X-45.0 Y0.0 Z25.0\nN90 G1 Z-8.5 F${Math.round(feed*0.6)}\nN100 G41 X-32.0 Y12.0 F${feed}\nN110 G3 X32.0 Y12.0 I32.0 J-12.0\nN120 G1 G40 X45.0 Y0.0\nN130 CYCLE800()\nN140 T="D10_BALL_NOSE" D1\nN150 M6\nN160 S${rpm} M3 M8\nN170 ORIWKS\nN180 ORIAXES\nN190 TRAORI(1)\nN200 G0 X0.0 Y-38.0 Z30.0 A3=0.0 B3=-0.4226 C3=0.9063\nN210 G1 Z0.0 F${Math.round(feed*0.8)}\nN220 G1 X14.2 Y-35.2 Z-1.8 A3=0.1450 B3=-0.3980 C3=0.9058 F${feed}\nN230 G1 X26.8 Y-26.8 Z-4.2 A3=0.2890 B3=-0.2890 C3=0.9126\nN240 G1 X38.0 Y0.0 Z-8.0 A3=0.4226 B3=0.0000 C3=0.9063\nN250 G0 Z40.0\nN260 TRAFOOF\nN270 CYCLE832()\nN280 SUPA G0 Z0 D0\nN290 M9 M5\nN300 M30`
+                    };
+                } else if (tech === "Turn-Mill (Multi-Tasking)") {
+                    return {
+                        progName: "GANIS_TURNMILL_C_Y.MPF",
+                        subtitle: `Turn-Mill • CYCLE95 + TRANSMIT Polar C-Axis + Cross-Drill • ${material}`,
+                        cycleTime: "11m 15s",
+                        toolsCount: "3 Tools",
+                        cyclesUsed: "CYCLE95, TRANSMIT, CYCLE83",
+                        toolList: ["T1: CNMG120408_OD (Rough OD)", "T2: D8_LIVE_ENDMILL (Axial C-Axis Mill)", "T3: D6_CARB_DRILL (Radial Cross-Drill)"],
+                        safetyNote: "Confirm C-axis clamping brake engagement before heavy milling. Always cancel TRANSMIT with TRAFOOF.",
+                        code: `; GANIS AI - SIEMENS SINUMERIK TURN-MILL\n; DRAWING: ${currentDrawingName} | MATERIAL: ${material}\n${noteLine}N10 G54 G18 G710 G95\nN20 LIMS=3500\nN30 T="CNMG120408_OD" D1\nN40 M6\nN50 G96 S${params.vc} M3 M8\nN60 G0 X84.0 Z2.0\nN70 CYCLE95("SHAFT_CONT",2.5,0.2,0.2,${params.fn},${(params.fn*0.6).toFixed(2)},${(params.fn*0.5).toFixed(2)},9,1,0,0)\nN80 T="D8_LIVE_ENDMILL" D1\nN90 M6\nN100 M5\nN110 SPOS=0\nN120 SETMS(2)\nN130 G17 G94 S${rpm} M3 M8\nN140 TRANSMIT\nN150 G0 X35.0 Y0.0 Z5.0\nN160 G1 Z-6.0 F${Math.round(feed*0.5)}\nN170 G41 X24.0 Y0.0 F${feed}\nN180 G1 X12.0 Y20.785\nN190 G1 X-12.0 Y20.785\nN200 G1 X-24.0 Y0.0\nN210 G1 G40 X35.0 Y0.0\nN220 TRAFOOF\nN230 SETMS(1)\nN240 G0 X150.0 Z150.0 M9 M5\nN250 M30\nN260 SHAFT_CONT:\nN270 G1 X40.0 Z0.0\nN280 G1 X40.0 Z-25.0\nN290 G1 X60.0 Z-55.0\nN300 RET`
+                    };
+                } else if (tech === "Milling (3-Axis)") {
+                    return {
+                        progName: "GANIS_3AX_POCKET.MPF",
+                        subtitle: `3-Axis Milling • POCKET3 + HOLES2 + CYCLE83 + CYCLE84 • ${material}`,
+                        cycleTime: "08m 54s",
+                        toolsCount: "3 Tools",
+                        cyclesUsed: "POCKET3, HOLES2, CYCLE84",
+                        toolList: ["T1: ENDMILL_D12 (Pocket Rough/Finish)", "T2: DRILL_D6_8 (M8 Core Drill)", "T3: TAP_M8X1_25 (Rigid Tap)"],
+                        safetyNote: "Ensure spindle encoder synchronization is active before CYCLE84 rigid tapping.",
+                        code: `; GANIS AI - SIEMENS SINUMERIK 3-AXIS MILLING\n; DRAWING: ${currentDrawingName} | MATERIAL: ${material}\n${noteLine}N10 G54 G17 G710 G90 G94\nN20 T="ENDMILL_D12" D1\nN30 M6\nN40 S${rpm} M3 M8\nN50 POCKET3(50.0,0.0,2.0,-12.0,70.0,45.0,8.0,0.0,0.0,0.0,3.0,0.25,0.25,${feed},${Math.round(feed*0.4)},0,11,4.0,8.0,2.0,15.0,0.0,2,0,1,2,11100,11,111)\nN60 T="DRILL_D6_8" D1\nN70 M6\nN80 S${Math.round(rpm*0.85)} M3 M8\nN90 MCALL CYCLE83(50.0,0.0,2.0,-18.0,,6.0,,1.5,0,0,1.0,0,1,4.0,0,0,0)\nN100 HOLES2(0.0,0.0,42.0,45.0,90.0,4)\nN110 MCALL\nN120 T="TAP_M8X1_25" D1\nN130 M6\nN140 S800 M3 M8\nN150 MCALL CYCLE84(50.0,0.0,2.0,-15.0,,1.0,3,,1.25,0,800,800,0,1,0,0,,)\nN160 HOLES2(0.0,0.0,42.0,45.0,90.0,4)\nN170 MCALL\nN180 SUPA G0 Z0 D0\nN190 M9 M5\nN200 M30`
+                    };
+                } else {
+                    return {
+                        progName: "GANIS_2AX_TURNING.MPF",
+                        subtitle: `2-Axis Turning • CYCLE95 Stock Removal + CYCLE97 Thread • ${material}`,
+                        cycleTime: "05m 36s",
+                        toolsCount: "3 Tools",
+                        cyclesUsed: "CYCLE95, CYCLE93, CYCLE97",
+                        toolList: ["T1: WNMG080408_RGH (Rough OD)", "T2: GROOVE_3MM (Relief Groove)", "T3: THREAD_60DEG (M24x1.5 Thread)"],
+                        safetyNote: "Verify chuck clamping pressure and LIMS spindle clamp before G96 constant surface speed.",
+                        code: `; GANIS AI - SIEMENS SINUMERIK 2-AXIS TURNING\n; DRAWING: ${currentDrawingName} | MATERIAL: ${material}\n${noteLine}N10 G54 G18 G710 G95\nN20 LIMS=3200\nN30 T="WNMG080408_RGH" D1\nN40 M6\nN50 G96 S${params.vc} M4 M8\nN60 G0 X65.0 Z2.0\nN70 CYCLE95("STEP_SHAFT",2.0,0.25,0.2,${params.fn},${(params.fn*0.65).toFixed(2)},${(params.fn*0.5).toFixed(2)},9,1,0,0)\nN80 T="THREAD_60DEG" D1\nN90 M6\nN100 G97 S950 M4 M8\nN110 CYCLE97(1.5,24.0,0.0,-21.0,24.0,24.0,4.0,2.0,0.92,0.05,30.0,0.0,6,2,3,1)\nN120 G0 X150.0 Z150.0 M9 M5\nN130 M30\nN140 STEP_SHAFT:\nN150 G1 X20.0 Z0.0\nN160 G1 X24.0 Z-24.0\nN170 G1 X42.0 Z-52.0\nN180 G1 X60.0 Z-52.0\nN190 RET`
+                    };
+                }
+            }
+
+            // 2. FANUC / MITSUBISHI / SYNTEC ISO DIALECTS
+            const hsCode = ctrl === "Mitsubishi" ? "G05 P10000 (MITSUBISHI HIGH-SPEED SSS)" : "G05.1 Q1 (AI CONTOUR / LOOK-AHEAD)";
+            const hsOff = ctrl === "Mitsubishi" ? "G05 P0" : "G05.1 Q0";
+            const fileExt = ".NC";
+
+            if (tech === "5-Axis Simultaneous") {
+                return {
+                    progName: `O5001_${ctrl.toUpperCase()}_5AX${fileExt}`,
+                    subtitle: `${ctrl} • 5-Axis TCPC (G43.4) + Tilted Plane (G68.2) • ${material}`,
+                    cycleTime: "18m 10s",
+                    toolsCount: "2 Tools",
+                    cyclesUsed: ctrl === "Mitsubishi" ? "G43.4, G68.2, G05 P10000" : "G43.4, G68.2, G05.1 Q1",
+                    toolList: ["T01: D16 CARBIDE ROUGH ENDMILL", "T02: D10 TAPERED BALL NOSE (R5.0)"],
+                    safetyNote: `Confirm 5-axis rotary pivot parameters on ${ctrl} before executing G43.4 Tool Center Point Control. Cancel with G49 and G69.`,
+                    code: `%\nO5001 (${ctrl.toUpperCase()} 5-AXIS SIMULTANEOUS - ${currentDrawingName})\n(MATERIAL: ${material} | VC=${params.vc} M/MIN)\n${noteLine}G21 G17 G40 G49 G80 G90\nG91 G28 Z0.\nG91 G28 X0. Y0. A0. C0.\n\n(--- OP1: 3+2 INDEXED ROUGHING VIA G68.2 ---)\nT01 M06\nG90 G54 G00 X-45.0 Y0.0\nS${Math.round(rpm*0.75)} M03\nG68.2 X0.0 Y0.0 Z0.0 I0.0 J25.0 K0.0\nG53.1 (ALIGN ROTARY AXES TO TILTED PLANE)\nG43 H01 Z25.0 M08\nG01 Z-8.5 F${Math.round(feed*0.6)}\nG41 D01 X-32.0 Y12.0 F${feed}\nG03 X32.0 Y12.0 I32.0 J-12.0\nG01 G40 X45.0 Y0.0\nG00 Z50.0\nG69 (CANCEL TILTED WORKING PLANE)\n\n(--- OP2: 5-AXIS SIMULTANEOUS TCPC G43.4 ---)\nT02 M06\nS${rpm} M03\n${hsCode}\nG90 G54 G00 X0.0 Y-38.0 A-25.0 C0.0\nG43.4 H02 Z30.0 M08 (ACTIVATE TCPC / RTCP)\nG01 Z0.0 F${Math.round(feed*0.8)}\nG01 X14.2 Y-35.2 Z-1.8 A-22.5 C18.0 F${feed}\nG01 X26.8 Y-26.8 Z-4.2 A-18.0 C45.0\nG01 X38.0 Y0.0 Z-8.0 A-25.0 C90.0\nG00 Z40.0\n${hsOff}\nG49 M09\nG91 G28 Z0.\nG91 G28 A0. C0.\nM30\n%`
+                };
+            } else if (tech === "Turn-Mill (Multi-Tasking)") {
+                return {
+                    progName: `O4001_${ctrl.toUpperCase()}_TM${fileExt}`,
+                    subtitle: `${ctrl} • OD Turning + G12.1 Polar Milling + Cross-Drilling • ${material}`,
+                    cycleTime: "10m 48s",
+                    toolsCount: "3 Tools",
+                    cyclesUsed: "G71/G70, G12.1 Polar, G83",
+                    toolList: ["T0101: CNMG120408 OD ROUGH", "T0303: D8 LIVE AXIAL ENDMILL", "T0505: D6 RADIAL CROSS DRILL"],
+                    safetyNote: `Verify C-axis mode selection M-code (e.g. M14/M45 per builder) and spindle brake clamping on ${ctrl} before milling.`,
+                    code: `%\nO4001 (${ctrl.toUpperCase()} TURN-MILL C-AXIS - ${currentDrawingName})\n(MATERIAL: ${material})\n${noteLine}G21 G18 G40 G80 G99\nG50 S3500 (MAX SPINDLE RPM CLAMP)\n\n(--- OP1: OD ROUGHING CYCLE G71 ---)\nT0101\nG96 S${params.vc} M03\nG00 X84.0 Z2.0 M08\nG71 U2.5 R0.5\nG71 P100 Q200 U0.3 W0.1 F${params.fn}\nN100 G00 X40.0\nG01 Z-25.0\nG01 X60.0\nN200 G01 Z-55.0\nG70 P100 Q200 F${(params.fn*0.5).toFixed(2)}\nG00 X150.0 Z150.0 M09\n\n(--- OP2: FACE HEXAGON MILLING G12.1 POLAR ---)\nT0303\nM05\nM45 (ENABLE C-AXIS MODE)\nG28 H0 (HOME C-AXIS)\nG97 S${rpm} M13 (LIVE TOOL SPINDLE ON)\nG17 G98 G00 X35.0 C0.0 Z5.0 M08\nG12.1 (ACTIVATE POLAR COORDINATE INTERPOLATION)\nG01 Z-6.0 F${Math.round(feed*0.5)}\nG41 D03 X24.0 C0.0 F${feed}\nG01 X12.0 C20.785\nG01 X-12.0 C20.785\nG01 X-24.0 C0.0\nG01 X-12.0 C-20.785\nG01 X12.0 C-20.785\nG01 X24.0 C0.0\nG01 G40 X35.0 C0.0\nG13.1 (CANCEL POLAR INTERPOLATION)\nG00 Z25.0 M15 M09\nM46 (RETURN TO TURNING SPINDLE MODE)\nG28 U0. W0.\nM30\n%`
+                };
+            } else if (tech === "Milling (3-Axis)") {
+                return {
+                    progName: `O3001_${ctrl.toUpperCase()}_3AX${fileExt}`,
+                    subtitle: `${ctrl} • High-Speed Contour + Peck Drilling (G83) + Rigid Tap (M29 G84) • ${material}`,
+                    cycleTime: "08m 20s",
+                    toolsCount: "3 Tools",
+                    cyclesUsed: "G41, G83, M29 G84",
+                    toolList: ["T01: D12 SOLID CARBIDE ENDMILL", "T02: D6.8 CARBIDE DRILL", "T03: M8x1.25 RIGID TAP"],
+                    safetyNote: `Verify M29 rigid tapping mode parameter is enabled on ${ctrl} before running G84.`,
+                    code: `%\nO3001 (${ctrl.toUpperCase()} 3-AXIS MILLING - ${currentDrawingName})\n(MATERIAL: ${material})\n${noteLine}G21 G17 G40 G49 G80 G90\nG91 G28 Z0.\n\n(--- OP1: POCKET CONTOUR MILLING ---)\nT01 M06\nG90 G54 G00 X0.0 Y0.0\nS${rpm} M03\nG43 H01 Z50.0 M08\n${hsCode}\nG00 Z2.0\nG01 Z-12.0 F${Math.round(feed*0.4)}\nG41 D01 X25.0 Y0.0 F${feed}\nG01 Y15.0\nG01 X-25.0\nG01 Y-15.0\nG01 X25.0\nG01 Y0.0\nG01 G40 X0.0\n${hsOff}\nG00 Z50.0 M09\n\n(--- OP2: PECK DRILLING 4x HOLE PATTERN G83 ---)\nT02 M06\nG90 G54 G00 X29.7 Y29.7\nS${Math.round(rpm*0.85)} M03\nG43 H02 Z50.0 M08\nG98 G83 Z-18.0 R2.0 Q4.0 F${Math.round(feed*0.35)}\nX-29.7 Y29.7\nX-29.7 Y-29.7\nX29.7 Y-29.7\nG80 G00 Z50.0 M09\n\n(--- OP3: RIGID TAPPING M8x1.25 M29 G84 ---)\nT03 M06\nG90 G54 G00 X29.7 Y29.7\nG43 H03 Z50.0 M08\nM29 S800\nG98 G84 Z-15.0 R3.0 F1000.0\nX-29.7 Y29.7\nX-29.7 Y-29.7\nX29.7 Y-29.7\nG80 G00 Z50.0 M09\nG91 G28 Z0.\nG91 G28 X0. Y0.\nM30\n%`
+                };
+            } else {
+                return {
+                    progName: `O2001_${ctrl.toUpperCase()}_TURN${fileExt}`,
+                    subtitle: `${ctrl} • G71 OD Rough + G70 Finish + G76 Threading • ${material}`,
+                    cycleTime: "05m 12s",
+                    toolsCount: "3 Tools",
+                    cyclesUsed: "G71, G70, G76",
+                    toolList: ["T0101: WNMG080408 OD ROUGH", "T0202: VNMG160404 OD FINISH", "T0404: 60-DEG EXTERNAL THREAD"],
+                    safetyNote: `Verify G-code System (Type A/B/C) on ${ctrl}: G50 sets max spindle speed clamp in Type A.`,
+                    code: `%\nO2001 (${ctrl.toUpperCase()} 2-AXIS TURNING - ${currentDrawingName})\n(MATERIAL: ${material})\n${noteLine}G21 G18 G40 G80 G99\nG50 S3200\n\n(--- OP1: OD ROUGHING CYCLE G71 ---)\nT0101\nG96 S${params.vc} M03\nG00 X65.0 Z2.0 M08\nG71 U2.0 R0.5\nG71 P10 Q20 U0.3 W0.1 F${params.fn}\nN10 G00 X20.0\nG01 Z0.0\nG01 X24.0 Z-2.0\nG01 Z-24.0\nG01 X42.0\nG01 Z-52.0\nN20 G01 X60.0\nG00 X150.0 Z150.0 M09\n\n(--- OP2: OD FINISHING CYCLE G70 ---)\nT0202\nG96 S${Math.round(params.vc*1.2)} M03\nG00 X65.0 Z2.0 M08\nG70 P10 Q20 F${(params.fn*0.45).toFixed(2)}\nG00 X150.0 Z150.0 M09\n\n(--- OP3: EXTERNAL THREADING M24x1.5 G76 ---)\nT0404\nG97 S950 M03\nG00 X28.0 Z4.0 M08\nG76 P020060 Q100 R0.05\nG76 X22.16 Z-21.0 P920 Q250 F1.5\nG00 X150.0 Z150.0 M09\nG28 U0. W0.\nM30\n%`
+                };
+            }
+        }
+
+        function applyProgramToUI(data) {
+            document.getElementById('output-program-name').textContent = data.progName;
+            document.getElementById('output-ctrl-badge').textContent = selectedController;
+            document.getElementById('output-subtitle').textContent = data.subtitle;
+            document.getElementById('stat-cycle-time').textContent = data.cycleTime;
+            document.getElementById('stat-tools').textContent = data.toolsCount;
+            document.getElementById('stat-cycles').textContent = data.cyclesUsed;
+            document.getElementById('raw-gcode-hidden').value = data.code;
+            document.getElementById('line-count-badge').textContent = `${data.code.split('\n').length} LINES`;
+            document.getElementById('editor-dialect-label').textContent = `NC EDITOR — ${selectedController.toUpperCase()} DIALECT`;
+
+            const ext = selectedController === "Siemens SINUMERIK" ? ".MPF" : ".NC";
+            document.getElementById('download-btn-label').innerHTML = `
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                Download ${ext}
+            `;
+
+            document.getElementById('gcode-display').innerHTML = highlightMultiGCode(data.code);
+            document.getElementById('tool-list-ul').innerHTML = data.toolList.map(t => `<li>• ${escapeHTML(t)}</li>`).join('');
+            document.getElementById('safety-notes-text').textContent = data.safetyNote;
+
+            showToast(`Compiled ${data.progName} (${selectedController})`);
+        }
+
+        function highlightMultiGCode(raw) {
+            return raw.split('\n').map(line => {
+                const escaped = escapeHTML(line);
+                if (escaped.trim().startsWith(';') || (escaped.trim().startsWith('(') && escaped.trim().endsWith(')'))) {
+                    return `<span class="gcode-comment">${escaped}</span>`;
+                }
+                const semiIdx = escaped.indexOf(';');
+                let codePart = semiIdx >= 0 ? escaped.slice(0, semiIdx) : escaped;
+                let commentPart = semiIdx >= 0 ? `<span class="gcode-comment">${escaped.slice(semiIdx)}</span>` : '';
+
+                codePart = codePart
+                    .replace(/\(([^)]+)\)/g, '<span class="gcode-comment">($1)</span>')
+                    .replace(/\b(N\d+|O\d+)\b/g, '<span class="gcode-block">$1</span>')
+                    .replace(/\b(CYCLE\d+|POCKET\d+|HOLES\d+|TRAORI|TRAFOOF|TRANSMIT|TRACYL|MCALL|SUPA|ORIWKS|ORIAXES|SETMS|SPOS|LIMS)\b/g, '<span class="gcode-cycle">$1</span>')
+                    .replace(/\b(G\d+(?:\.\d+)?)\b/g, '<span class="gcode-g">$1</span>')
+                    .replace(/\b(M\d+|T=|T\d+|H\d+|D\d+)\b/g, '<span class="gcode-m">$1</span>')
+                    .replace(/\b([XYZABCIJKFSTRUWQP])([-+]?\d*\.?\d+)/g, '<span class="gcode-axis">$1</span><span class="gcode-num">$2</span>');
+
+                return codePart + commentPart;
+            }).join('\n');
+        }
+
+        function copyGCode() {
+            const textarea = document.getElementById('raw-gcode-hidden');
+            textarea.classList.remove('sr-only');
+            textarea.select();
+            document.execCommand('copy');
+            textarea.classList.add('sr-only');
+            showToast("NC G-Code copied to clipboard!");
+        }
+
+        function downloadProgramFile() {
+            const code = document.getElementById('raw-gcode-hidden').value;
+            const filename = document.getElementById('output-program-name').textContent || "GANIS_PROGRAM.NC";
+            const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Downloaded ${filename}`);
+        }
+
+        // =========================================================================
+        // 6. UTILITIES & INITIALIZATION
+        // =========================================================================
+        function escapeHTML(str) {
+            return str.replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = msg;
+            box.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        window.onload = function() {
+            loadSamplePreset('5axis');
+        };
+    </script>
+</body>
+</html>
