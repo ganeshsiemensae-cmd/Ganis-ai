@@ -39,9 +39,13 @@
         }
 
         /* Requested UI hides while keeping underlying DOM/logic intact */
+        #header-badge,
+        #header-cam-suffix,
+        #hero-cnc-suffix,
         #hero-grounding-badge,
         #scope-filter-bar .scope-btn:not([data-scope="All / Universal AI"]),
-        #instant-lookups-bar {
+        #instant-lookups-bar,
+        #search-empty-state {
             display: none !important;
         }
 
@@ -97,9 +101,9 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <span class="text-xl font-extrabold tracking-tight text-slate-900">Ganis <span class="text-brand-blue">AI</span></span>
-                        <span class="text-[10px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-50 text-brand-blue border border-sky-200">GLOBAL + CNC OS</span>
+                        <span id="header-badge" class="text-[10px] font-mono font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-50 text-brand-blue border border-sky-200">GLOBAL + CNC OS</span>
                     </div>
-                    <p class="text-[11px] text-slate-500 hidden sm:block">Universal Knowledge Search &amp; Multi-Controller CAM Engine</p>
+                    <p class="text-[11px] text-slate-500 hidden sm:block">Universal Knowledge Search<span id="header-cam-suffix"> &amp; Multi-Controller CAM Engine</span></p>
                 </div>
             </div>
 
@@ -142,7 +146,7 @@
                 <span class="text-brand-blue">Ganis</span> <span class="text-brand-teal">AI</span> Search
             </h1>
             <p class="text-slate-500 text-sm sm:text-base">
-                Ask anything in any language—world knowledge, live facts, or exact CNC parameters, alarms &amp; multi-axis G-code from drawings.
+                Ask anything in any language—world knowledge, live facts, coding, writing, math, translations &amp; instant answers<span id="hero-cnc-suffix">, or exact CNC parameters, alarms &amp; multi-axis G-code from drawings.</span>
             </p>
 
             <div class="inline-flex p-1.5 mt-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
@@ -697,13 +701,11 @@
             document.getElementById('autocomplete-dropdown').classList.add('hidden');
             document.getElementById('search-output').classList.add('hidden');
             document.getElementById('search-output').innerHTML = '';
-            document.getElementById('search-empty-state').classList.remove('hidden');
         }
 
         function runSearch(query) {
             const qLower = query.toLowerCase();
             const lang = document.getElementById('language-select').value;
-            document.getElementById('search-empty-state').classList.add('hidden');
             const output = document.getElementById('search-output');
             output.classList.remove('hidden');
 
