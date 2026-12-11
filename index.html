@@ -137,22 +137,22 @@
     </header>
 
     <!-- Main Container -->
-    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
         <!-- Hero Branding & Mode Switcher -->
-        <div class="text-center max-w-3xl mx-auto mb-7">
+        <div class="text-center max-w-3xl mx-auto mb-6">
             <div id="hero-grounding-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-medium text-slate-600 shadow-xs mb-3">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
                 <span>Live Google Search Grounding • Any Language • Siemens, FANUC, Mitsubishi, Syntec &amp; More</span>
             </div>
-            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-2.5">
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-2">
                 <span class="text-brand-blue">Ganis</span> <span class="text-brand-teal">AI</span> Search
             </h1>
             <p class="text-slate-500 text-sm sm:text-base">
                 Ask anything in any language—world knowledge, live facts, coding, writing, math, translations &amp; instant answers<span id="hero-cnc-suffix"> or exact CNC parameters, alarms &amp; multi-axis G-code from drawings.</span>
             </p>
 
-            <div class="inline-flex p-1.5 mt-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+            <div class="inline-flex p-1.5 mt-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
                 <button id="tab-search" onclick="switchTab('search')" class="flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-brand-blue text-white shadow-sm">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -169,57 +169,68 @@
         </div>
 
         <!-- ========================================================= -->
-        <!-- TAB 1: UNIVERSAL SEARCH WITH LEFT HISTORY & AUTOCOMPLETE    -->
+        <!-- TAB 1: THREAD ABOVE + SEARCH BAR BELOW + RECENT HISTORY   -->
         <!-- ========================================================= -->
         <section id="section-search" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-            <!-- Left Sidebar: Search History -->
+            <!-- Left Sidebar: Recent Searches (Clickable to select & continue chat) -->
             <aside id="search-history-sidebar" class="lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-xs lg:sticky lg:top-24">
                 <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
                     <div class="flex items-center gap-2">
                         <svg class="w-4 h-4 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
-                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Search History</h2>
+                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Recent Searches</h2>
                     </div>
-                    <button type="button" onclick="clearSearchHistory()" id="clear-history-btn" class="text-[11px] font-semibold text-slate-400 hover:text-rose-600 transition">
-                        Clear
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="startNewChatThread()" class="text-[11px] font-semibold text-brand-blue hover:underline transition">
+                            New Chat
+                        </button>
+                        <button type="button" onclick="clearSearchHistory()" id="clear-history-btn" class="text-[11px] font-semibold text-slate-400 hover:text-rose-600 transition">
+                            Clear
+                        </button>
+                    </div>
                 </div>
-                <div id="history-list" class="space-y-1.5 max-h-[380px] overflow-y-auto">
-                    <p class="text-xs text-slate-400 italic py-4 text-center">No searches yet. Your queries will appear here.</p>
+                <p class="text-[11px] text-slate-400 mb-2">Click any recent search to open &amp; continue that chat.</p>
+                <div id="history-list" class="space-y-1.5 max-h-[420px] overflow-y-auto">
+                    <p class="text-xs text-slate-400 italic py-4 text-center">No recent searches yet.</p>
                 </div>
             </aside>
 
-            <!-- Right / Main Search Column -->
-            <div class="lg:col-span-9 space-y-6">
+            <!-- Right / Main Column: Answers ABOVE, Search Bar BELOW -->
+            <div class="lg:col-span-9 flex flex-col gap-5">
 
-                <!-- Controller / Domain Filter Pills (controller pills hidden via CSS, All/Universal AI stays active) -->
-                <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-center gap-1.5" id="scope-filter-bar">
-                    <button type="button" data-scope="All / Universal AI" onclick="selectScope(this)" class="scope-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white shadow-xs transition">
-                        🌐 All / Universal AI
-                    </button>
-                    <button type="button" data-scope="Siemens SINUMERIK" onclick="selectScope(this)" class="scope-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-brand-blue hover:text-brand-blue transition">
-                        Siemens SINUMERIK
-                    </button>
-                    <button type="button" data-scope="FANUC CNC" onclick="selectScope(this)" class="scope-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-amber-500 hover:text-amber-700 transition">
-                        FANUC
-                    </button>
-                    <button type="button" data-scope="Mitsubishi CNC" onclick="selectScope(this)" class="scope-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-rose-500 hover:text-rose-700 transition">
-                        Mitsubishi M80/M70
-                    </button>
-                    <button type="button" data-scope="Syntec CNC" onclick="selectScope(this)" class="scope-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-emerald-600 hover:text-emerald-700 transition">
-                        Syntec
-                    </button>
-                    <button type="button" data-scope="Haas / Heidenhain" onclick="selectScope(this)" class="scope-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-indigo-500 hover:text-indigo-700 transition">
-                        Haas / Heidenhain
-                    </button>
+                <!-- Active Chat Thread Header & Messages (Rendered ABOVE Search Bar) -->
+                <div class="max-w-3xl w-full mx-auto space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                        <div class="flex items-center gap-2 text-xs text-slate-500">
+                            <span class="font-semibold text-slate-700">Active Topic:</span>
+                            <span id="active-topic-label" class="px-2.5 py-0.5 rounded-full bg-sky-50 text-brand-blue font-semibold border border-sky-200">New Conversation</span>
+                        </div>
+                        <button type="button" onclick="clearSearch()" id="clear-thread-btn" class="hidden text-xs font-semibold text-slate-500 hover:text-rose-600 transition">
+                            Clear Thread
+                        </button>
+                    </div>
+
+                    <div id="search-results-container" class="w-full">
+                        <div id="search-empty-state" class="hidden"></div>
+                        <div id="search-output" class="hidden space-y-4 max-h-[58vh] overflow-y-auto pr-1"></div>
+                    </div>
                 </div>
 
-                <!-- Central Google-Style Search Bar + Live Similar History Suggestions -->
-                <div class="max-w-3xl mx-auto">
+                <!-- Search Bar & Related History Popover (Positioned BELOW Answers) -->
+                <div class="max-w-3xl w-full mx-auto bg-white/95 backdrop-blur-md border border-slate-200 rounded-3xl p-3 sm:p-4 shadow-sm lg:sticky lg:bottom-4 z-30">
+                    <!-- Related History Suggestions while typing (opens upward above input) -->
+                    <div id="autocomplete-dropdown" class="hidden mb-2.5 bg-white border border-slate-200 rounded-2xl shadow-lg overflow-hidden">
+                        <div class="px-4 py-2 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                            <span>Related Search History (Click to select &amp; continue)</span>
+                            <span class="text-[10px] font-normal normal-case text-slate-400">↑/↓ to navigate • Enter to send</span>
+                        </div>
+                        <ul id="autocomplete-list" class="divide-y divide-slate-100 max-h-56 overflow-y-auto"></ul>
+                    </div>
+
                     <form onsubmit="handleSearchSubmit(event)" class="relative">
-                        <div class="flex items-center bg-white border border-slate-300 focus-within:border-brand-blue rounded-full search-shadow transition-all overflow-hidden">
+                        <div class="flex items-center bg-slate-50 border border-slate-300 focus-within:border-brand-blue focus-within:bg-white rounded-full search-shadow transition-all overflow-hidden">
                             <div class="pl-5 text-brand-blue">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -228,30 +239,46 @@
                             <input
                                 type="text"
                                 id="search-input"
-                                placeholder="Ask here"
-                                class="w-full bg-transparent px-4 py-4 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:outline-none"
+                                placeholder="Ask anything or type to find related history..."
+                                class="w-full bg-transparent px-4 py-3.5 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:outline-none"
                                 autocomplete="off"
                                 oninput="updateAutocomplete(this.value)"
                                 onfocus="updateAutocomplete(this.value)"
+                                onkeydown="handleSearchKeydown(event)"
                             />
-                            <button type="button" id="clear-search-btn" onclick="clearSearch()" class="hidden px-3 text-slate-400 hover:text-slate-700 font-bold" title="Clear">
+                            <button type="button" id="clear-search-btn" onclick="clearSearchInput()" class="hidden px-3 text-slate-400 hover:text-slate-700 font-bold" title="Clear input">
                                 ✕
                             </button>
-                            <button type="submit" class="mr-2 px-5 sm:px-7 py-2.5 rounded-full bg-brand-blue hover:bg-brand-deep text-white font-semibold text-xs sm:text-sm transition shrink-0 shadow-xs">
-                                Ganis Search
+                            <button type="submit" class="mr-2 px-5 sm:px-6 py-2.5 rounded-full bg-brand-blue hover:bg-brand-deep text-white font-semibold text-xs sm:text-sm transition shrink-0 shadow-xs">
+                                Send
                             </button>
-                        </div>
-
-                        <div id="autocomplete-dropdown" class="hidden absolute left-0 right-0 mt-2 bg-white border border-slate-200 rounded-2xl shadow-xl z-30 overflow-hidden">
-                            <div class="px-4 py-2 bg-slate-50 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                                Similar Previous Searches
-                            </div>
-                            <ul id="autocomplete-list" class="divide-y divide-slate-100 max-h-60 overflow-y-auto"></ul>
                         </div>
                     </form>
 
+                    <!-- Controller / Domain Filter Pills (All/Universal AI stays active) -->
+                    <div class="mt-2.5 flex flex-wrap items-center justify-center gap-1.5" id="scope-filter-bar">
+                        <button type="button" data-scope="All / Universal AI" onclick="selectScope(this)" class="scope-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white shadow-xs transition">
+                            🌐 All / Universal AI
+                        </button>
+                        <button type="button" data-scope="Siemens SINUMERIK" onclick="selectScope(this)" class="scope-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-brand-blue hover:text-brand-blue transition">
+                            Siemens SINUMERIK
+                        </button>
+                        <button type="button" data-scope="FANUC CNC" onclick="selectScope(this)" class="scope-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-amber-500 hover:text-amber-700 transition">
+                            FANUC
+                        </button>
+                        <button type="button" data-scope="Mitsubishi CNC" onclick="selectScope(this)" class="scope-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-rose-500 hover:text-rose-700 transition">
+                            Mitsubishi M80/M70
+                        </button>
+                        <button type="button" data-scope="Syntec CNC" onclick="selectScope(this)" class="scope-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-emerald-600 hover:text-emerald-700 transition">
+                            Syntec
+                        </button>
+                        <button type="button" data-scope="Haas / Heidenhain" onclick="selectScope(this)" class="scope-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-indigo-500 hover:text-indigo-700 transition">
+                            Haas / Heidenhain
+                        </button>
+                    </div>
+
                     <!-- Instant Lookups Bar (hidden via CSS while keeping buttons in DOM) -->
-                    <div id="instant-lookups-bar" class="mt-4 flex flex-wrap items-center justify-center gap-2">
+                    <div id="instant-lookups-bar" class="mt-3 flex flex-wrap items-center justify-center gap-2">
                         <span class="text-xs text-slate-500 font-medium mr-1">Instant Lookups:</span>
                         <button onclick="quickSearch('Siemens Enable REL MD51036')" class="text-xs font-mono px-3 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-brand-blue border border-sky-200 transition">
                             Siemens: Enable REL (MD51036)
@@ -272,12 +299,6 @@
                             Siemens: Alarm 25000
                         </button>
                     </div>
-                </div>
-
-                <!-- Chat / Search Results Area -->
-                <div id="search-results-container" class="max-w-4xl mx-auto pt-2">
-                    <div id="search-empty-state" class="hidden"></div>
-                    <div id="search-output" class="hidden space-y-4"></div>
                 </div>
             </div>
         </section>
@@ -463,7 +484,7 @@
         <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
             <h3 class="text-base font-extrabold text-slate-900">Connect Free Gemini API Key</h3>
             <p class="text-xs text-slate-600 leading-relaxed">
-                Get a free API key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-brand-blue font-semibold underline">aistudio.google.com/apikey</a> (no credit card needed) and paste it below so Ganis AI answers any question just like Gemini. Stored only in your browser (<code class="font-mono">localStorage</code>).
+                Get a free API key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-brand-blue font-semibold underline">aistudio.google.com/apikey</a> (no credit card required) and paste it below so Ganis AI answers any question just like Gemini. Stored only in your browser (<code class="font-mono">localStorage</code>).
             </p>
             <input type="password" id="gemini-api-key-input" placeholder="AIza..." class="w-full bg-slate-50 border border-slate-300 focus:border-brand-blue rounded-xl px-3.5 py-2.5 text-xs font-mono text-slate-900 focus:outline-none">
             <div class="flex items-center justify-end gap-2 pt-2">
@@ -475,7 +496,7 @@
     </div>
 
     <script>
-        const HISTORY_STORAGE_KEY = 'ganis_ai_search_history_v1';
+        const HISTORY_STORAGE_KEY = 'ganis_ai_search_history_v2';
         const API_KEY_STORAGE_KEY = 'ganis_ai_gemini_key_v1';
         const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'];
 
@@ -537,10 +558,22 @@
         let activePreset = '5axis';
         let lastGeneratedCode = '';
         let lastGeneratedFilename = 'GANIS_5AX_BLISK.MPF';
-        let chatConversation = [];
+
+        // Each thread stores { id, title, updatedAt, apiHistory: [{role, parts}], uiItems: [...] }
+        let threads = [];
+        let currentThreadId = null;
+        let autocompleteActiveIndex = -1;
+        let currentAutocompleteItems = [];
 
         document.addEventListener('DOMContentLoaded', () => {
+            loadThreadsFromStorage();
+            if (!threads.length) {
+                createNewThread('New Conversation');
+            } else {
+                currentThreadId = threads[0].id;
+            }
             renderSearchHistory();
+            renderCurrentThread();
             updateApiKeyButton();
             loadSamplePreset('5axis');
             generateCNCProgram();
@@ -550,9 +583,78 @@
                 const input = document.getElementById('search-input');
                 if (dropdown && input && !dropdown.contains(e.target) && e.target !== input) {
                     dropdown.classList.add('hidden');
+                    autocompleteActiveIndex = -1;
                 }
             });
         });
+
+        function loadThreadsFromStorage() {
+            try {
+                const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                if (Array.isArray(parsed)) {
+                    threads = parsed;
+                }
+            } catch {
+                threads = [];
+            }
+        }
+
+        function persistThreads() {
+            try {
+                localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(threads.slice(0, 40)));
+            } catch {}
+        }
+
+        function getCurrentThread() {
+            let t = threads.find(item => item.id === currentThreadId);
+            if (!t) {
+                t = createNewThread('New Conversation');
+            }
+            return t;
+        }
+
+        function createNewThread(title) {
+            const thread = {
+                id: 'thr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                title: title || 'New Conversation',
+                updatedAt: Date.now(),
+                apiHistory: [],
+                uiItems: []
+            };
+            threads.unshift(thread);
+            currentThreadId = thread.id;
+            persistThreads();
+            return thread;
+        }
+
+        function startNewChatThread() {
+            createNewThread('New Conversation');
+            clearSearchInput();
+            renderSearchHistory();
+            renderCurrentThread();
+            document.getElementById('search-input').focus();
+        }
+
+        function selectRecentThread(threadId, queryText) {
+            const existing = threads.find(t => t.id === threadId);
+            if (existing) {
+                currentThreadId = existing.id;
+                existing.updatedAt = Date.now();
+                // Move selected thread to top of recent list
+                threads = [existing, ...threads.filter(t => t.id !== existing.id)];
+                persistThreads();
+                renderSearchHistory();
+                renderCurrentThread();
+                const input = document.getElementById('search-input');
+                if (queryText) {
+                    input.value = queryText;
+                    document.getElementById('clear-search-btn').classList.remove('hidden');
+                }
+                document.getElementById('autocomplete-dropdown').classList.add('hidden');
+                input.focus();
+            }
+        }
 
         function getApiKey() {
             try {
@@ -596,83 +698,138 @@
             closeApiKeyModal();
         }
 
-        function getSearchHistory() {
-            try {
-                const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
-                return raw ? JSON.parse(raw) : [];
-            } catch {
-                return [];
-            }
-        }
-
-        function saveSearchToHistory(query) {
-            const trimmed = (query || '').trim();
-            if (!trimmed) return;
-            const current = getSearchHistory().filter(item => item.toLowerCase() !== trimmed.toLowerCase());
-            current.unshift(trimmed);
-            const capped = current.slice(0, 40);
-            try {
-                localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(capped));
-            } catch {}
-            renderSearchHistory();
-        }
-
         function clearSearchHistory() {
+            threads = [];
             try {
                 localStorage.removeItem(HISTORY_STORAGE_KEY);
             } catch {}
+            createNewThread('New Conversation');
             renderSearchHistory();
+            renderCurrentThread();
             updateAutocomplete(document.getElementById('search-input').value);
         }
 
         function renderSearchHistory() {
             const listEl = document.getElementById('history-list');
-            const history = getSearchHistory();
-            if (!history.length) {
-                listEl.innerHTML = '<p class="text-xs text-slate-400 italic py-4 text-center">No searches yet. Your queries will appear here.</p>';
+            const items = threads.filter(t => t.uiItems && t.uiItems.length > 0);
+            if (!items.length) {
+                listEl.innerHTML = '<p class="text-xs text-slate-400 italic py-4 text-center">No recent searches yet.</p>';
                 return;
             }
-            listEl.innerHTML = history.map(item => `
-                <button type="button" onclick="quickSearch(${JSON.stringify(item)})" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-slate-700 hover:bg-sky-50 hover:text-brand-blue border border-transparent hover:border-sky-200 transition truncate block" title="${escapeHtml(item)}">
-                    ${escapeHtml(item)}
-                </button>
-            `).join('');
+            listEl.innerHTML = items.map(t => {
+                const isActive = t.id === currentThreadId;
+                const firstUserMsg = t.uiItems.find(m => m.role === 'user')?.bodyText || t.title;
+                return `
+                    <button type="button" onclick="selectRecentThread(${JSON.stringify(t.id)}, ${JSON.stringify(firstUserMsg)})" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium transition truncate block border ${isActive ? 'bg-sky-50 text-brand-blue border-sky-200 font-semibold' : 'text-slate-700 hover:bg-slate-50 hover:text-brand-blue border-transparent'}" title="${escapeHtml(t.title)}">
+                        ${escapeHtml(t.title)}
+                    </button>
+                `;
+            }).join('');
         }
 
         function updateAutocomplete(value) {
             const dropdown = document.getElementById('autocomplete-dropdown');
             const list = document.getElementById('autocomplete-list');
+            const clearBtn = document.getElementById('clear-search-btn');
             const q = (value || '').trim().toLowerCase();
-            const history = getSearchHistory();
 
-            const matches = q
-                ? history.filter(item => item.toLowerCase().includes(q))
-                : history.slice(0, 6);
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', !(value && value.length > 0));
+            }
 
-            if (!matches.length) {
+            // Collect unique past queries across all threads
+            const candidates = [];
+            const seen = new Set();
+            for (const t of threads) {
+                const labels = [t.title, ...(t.uiItems || []).filter(m => m.role === 'user').map(m => m.bodyText)];
+                for (const label of labels) {
+                    const clean = (label || '').trim();
+                    if (!clean || clean === 'New Conversation') continue;
+                    const key = clean.toLowerCase();
+                    if (seen.has(key)) continue;
+                    if (!q || key.includes(q)) {
+                        seen.add(key);
+                        candidates.push({ threadId: t.id, text: clean });
+                    }
+                }
+            }
+
+            currentAutocompleteItems = candidates.slice(0, 7);
+            autocompleteActiveIndex = -1;
+
+            if (!currentAutocompleteItems.length) {
                 dropdown.classList.add('hidden');
                 return;
             }
 
-            list.innerHTML = matches.slice(0, 8).map(item => `
+            list.innerHTML = currentAutocompleteItems.map((item, idx) => `
                 <li>
-                    <button type="button" onclick="selectSuggestion(${JSON.stringify(item)})" class="w-full text-left px-4 py-2.5 text-xs sm:text-sm text-slate-700 hover:bg-sky-50 hover:text-brand-blue flex items-center gap-2.5 transition">
-                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                        <span class="truncate">${escapeHtml(item)}</span>
+                    <button type="button" data-idx="${idx}" onclick="selectSuggestion(${JSON.stringify(item.threadId)}, ${JSON.stringify(item.text)})" class="autocomplete-item w-full text-left px-4 py-2.5 text-xs sm:text-sm text-slate-700 hover:bg-sky-50 hover:text-brand-blue flex items-center justify-between gap-2 transition">
+                        <span class="flex items-center gap-2.5 truncate">
+                            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span class="truncate">${escapeHtml(item.text)}</span>
+                        </span>
+                        <span class="text-[11px] font-semibold text-brand-blue shrink-0">Select</span>
                     </button>
                 </li>
             `).join('');
             dropdown.classList.remove('hidden');
         }
 
-        function selectSuggestion(text) {
+        function handleSearchKeydown(e) {
+            const dropdown = document.getElementById('autocomplete-dropdown');
+            if (dropdown.classList.contains('hidden') || !currentAutocompleteItems.length) return;
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                autocompleteActiveIndex = (autocompleteActiveIndex + 1) % currentAutocompleteItems.length;
+                highlightAutocompleteItem();
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                autocompleteActiveIndex = (autocompleteActiveIndex - 1 + currentAutocompleteItems.length) % currentAutocompleteItems.length;
+                highlightAutocompleteItem();
+            } else if (e.key === 'Enter' && autocompleteActiveIndex >= 0) {
+                e.preventDefault();
+                const chosen = currentAutocompleteItems[autocompleteActiveIndex];
+                selectSuggestion(chosen.threadId, chosen.text);
+            } else if (e.key === 'Escape') {
+                dropdown.classList.add('hidden');
+                autocompleteActiveIndex = -1;
+            }
+        }
+
+        function highlightAutocompleteItem() {
+            const buttons = document.querySelectorAll('#autocomplete-list .autocomplete-item');
+            buttons.forEach((btn, idx) => {
+                if (idx === autocompleteActiveIndex) {
+                    btn.classList.add('bg-sky-50', 'text-brand-blue', 'font-semibold');
+                } else {
+                    btn.classList.remove('bg-sky-50', 'text-brand-blue', 'font-semibold');
+                }
+            });
+        }
+
+        function selectSuggestion(threadId, text) {
             const input = document.getElementById('search-input');
             input.value = text;
             document.getElementById('clear-search-btn').classList.remove('hidden');
             document.getElementById('autocomplete-dropdown').classList.add('hidden');
-            runSearch(text);
+            autocompleteActiveIndex = -1;
+
+            const targetThread = threads.find(t => t.id === threadId);
+            if (targetThread && targetThread.uiItems && targetThread.uiItems.length > 0) {
+                currentThreadId = targetThread.id;
+                targetThread.updatedAt = Date.now();
+                threads = [targetThread, ...threads.filter(t => t.id !== targetThread.id)];
+                persistThreads();
+                renderSearchHistory();
+                renderCurrentThread();
+                input.focus();
+            } else {
+                runSearch(text);
+            }
         }
 
         function switchTab(tab) {
@@ -700,16 +857,16 @@
 
         function resetToHome() {
             switchTab('search');
-            chatConversation = [];
+            startNewChatThread();
             clearSearch();
         }
 
         function selectScope(btn) {
             activeScope = btn.getAttribute('data-scope') || 'All / Universal AI';
             document.querySelectorAll('.scope-btn').forEach(b => {
-                b.className = 'scope-btn px-3 py-1.5 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-brand-blue hover:text-brand-blue transition';
+                b.className = 'scope-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-brand-blue hover:text-brand-blue transition';
             });
-            btn.className = 'scope-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white shadow-xs transition';
+            btn.className = 'scope-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white shadow-xs transition';
         }
 
         function handleSearchSubmit(e) {
@@ -718,7 +875,7 @@
             const query = input.value.trim();
             if (!query) return;
             document.getElementById('autocomplete-dropdown').classList.add('hidden');
-            saveSearchToHistory(query);
+            autocompleteActiveIndex = -1;
             runSearch(query);
         }
 
@@ -727,77 +884,117 @@
             input.value = query;
             document.getElementById('clear-search-btn').classList.remove('hidden');
             document.getElementById('autocomplete-dropdown').classList.add('hidden');
-            saveSearchToHistory(query);
             runSearch(query);
         }
 
-        function clearSearch() {
+        function clearSearchInput() {
             const input = document.getElementById('search-input');
             input.value = '';
             document.getElementById('clear-search-btn').classList.add('hidden');
             document.getElementById('autocomplete-dropdown').classList.add('hidden');
-            document.getElementById('search-output').classList.add('hidden');
-            document.getElementById('search-output').innerHTML = '';
         }
 
-        function appendChatBubble(role, badge, title, bodyText, codeSnippet, steps) {
-            const output = document.getElementById('search-output');
-            output.classList.remove('hidden');
+        function clearSearch() {
+            clearSearchInput();
+            const thread = getCurrentThread();
+            thread.uiItems = [];
+            thread.apiHistory = [];
+            thread.title = 'New Conversation';
+            persistThreads();
+            renderSearchHistory();
+            renderCurrentThread();
+        }
 
-            const isUser = role === 'user';
+        function buildMessageCardElement(item) {
+            const isUser = item.role === 'user';
             const card = document.createElement('article');
             card.className = isUser
-                ? 'bg-sky-50/70 border border-sky-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-1.5'
+                ? 'bg-sky-50/80 border border-sky-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-1.5'
                 : 'bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4';
 
             if (isUser) {
                 card.innerHTML = `
                     <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-brand-blue">You</div>
-                    <div class="text-sm sm:text-base font-semibold text-slate-900">${escapeHtml(bodyText)}</div>
+                    <div class="text-sm sm:text-base font-semibold text-slate-900">${escapeHtml(item.bodyText)}</div>
                 `;
             } else {
-                const stepsHtml = Array.isArray(steps) && steps.length
+                const stepsHtml = Array.isArray(item.steps) && item.steps.length
                     ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
                         <div class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Highlights</div>
                         <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-700">
-                            ${steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
+                            ${item.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
                         </ol>
                     </div>`
                     : '';
 
-                const codeHtml = codeSnippet
+                const codeHtml = item.codeSnippet
                     ? `<div class="rounded-xl bg-slate-950 border border-slate-800 p-4 overflow-x-auto">
-                        <pre class="font-mono text-xs text-cyan-200 whitespace-pre">${escapeHtml(codeSnippet)}</pre>
+                        <pre class="font-mono text-xs text-cyan-200 whitespace-pre">${escapeHtml(item.codeSnippet)}</pre>
                     </div>`
                     : '';
 
                 card.innerHTML = `
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-sky-50 text-brand-blue border border-sky-200">${escapeHtml(badge || 'GANIS AI')}</span>
+                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-sky-50 text-brand-blue border border-sky-200">${escapeHtml(item.badge || 'GANIS AI')}</span>
                     </div>
-                    ${title ? `<h2 class="text-lg sm:text-xl font-extrabold text-slate-900">${escapeHtml(title)}</h2>` : ''}
-                    <div class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(bodyText)}</div>
+                    ${item.title ? `<h2 class="text-lg sm:text-xl font-extrabold text-slate-900">${escapeHtml(item.title)}</h2>` : ''}
+                    <div class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(item.bodyText)}</div>
                     ${stepsHtml}
                     ${codeHtml}
                 `;
             }
-
-            output.appendChild(card);
-            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             return card;
         }
 
-        async function callGeminiAPI(apiKey, lang) {
+        function renderCurrentThread() {
+            const thread = getCurrentThread();
+            const output = document.getElementById('search-output');
+            const clearThreadBtn = document.getElementById('clear-thread-btn');
+            const topicLabel = document.getElementById('active-topic-label');
+
+            topicLabel.textContent = thread.title || 'New Conversation';
+            output.innerHTML = '';
+
+            if (!thread.uiItems || !thread.uiItems.length) {
+                output.classList.add('hidden');
+                clearThreadBtn.classList.add('hidden');
+                return;
+            }
+
+            output.classList.remove('hidden');
+            clearThreadBtn.classList.remove('hidden');
+
+            for (const item of thread.uiItems) {
+                output.appendChild(buildMessageCardElement(item));
+            }
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function appendToThread(item) {
+            const thread = getCurrentThread();
+            thread.uiItems = thread.uiItems || [];
+            thread.uiItems.push(item);
+            if (item.role === 'user' && (!thread.title || thread.title === 'New Conversation')) {
+                thread.title = item.bodyText.slice(0, 60);
+            }
+            thread.updatedAt = Date.now();
+            threads = [thread, ...threads.filter(t => t.id !== thread.id)];
+            persistThreads();
+            renderSearchHistory();
+            renderCurrentThread();
+        }
+
+        async function callGeminiAPI(apiKey, lang, apiHistory) {
             let lastError = null;
             for (const modelName of GEMINI_MODELS) {
                 const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
                 const payload = {
                     systemInstruction: {
                         parts: [{
-                            text: `You are Ganis AI, a helpful, clear universal AI assistant and CNC engineering expert. Answer any question directly and thoroughly—including bikes/cars/mobiles, product comparisons, language learning, everyday chat, math/trigonometry, coding, and CNC parameters/alarms/G-code across Siemens SINUMERIK, FANUC, Mitsubishi, Syntec, Haas, and Heidenhain. Preferred response language: ${lang}.`
+                            text: `You are Ganis AI, a helpful, clear universal AI assistant and CNC engineering expert. Answer any question directly and thoroughly—including bikes/cars/mobiles, product comparisons, language learning, everyday chat, math/trigonometry, coding, and CNC parameters/alarms/G-code across Siemens SINUMERIK, FANUC, Mitsubishi, Syntec, Haas, and Heidenhain. Keep multi-turn context so follow-up questions continue the active discussion naturally. Preferred response language: ${lang}.`
                         }]
                     },
-                    contents: chatConversation
+                    contents: apiHistory
                 };
 
                 const res = await fetch(url, {
@@ -817,51 +1014,62 @@
             throw lastError || new Error('Could not reach Gemini API');
         }
 
-        function tryOfflineSmartEngine(query) {
+        function tryOfflineSmartEngine(query, thread) {
             const q = query.trim();
             const ql = q.toLowerCase();
 
-            // 1. Friendly greetings & casual chat
+            // Check if continuing a prior topic in the thread
+            const priorContextText = (thread.uiItems || []).map(m => m.bodyText || '').join(' ').toLowerCase();
+
             if (/^(hi|hello|hey|namaskara|vanakkam|namaste|good morning|good afternoon|good evening|sup|yo)\b/i.test(ql)) {
                 return {
                     badge: 'GANIS AI • CHAT',
                     title: 'Hey! How can I help you today?',
-                    text: 'Ask me anything—best mobiles or bikes, learning English or Kannada, math & trigonometry, or CNC questions. (Tip: Add your free Gemini API key via "🔑 API Key" at the top for live AI answers on every topic.)'
+                    text: 'Ask me anything—bikes or mobiles, learning English or Kannada, math & trigonometry, or CNC questions. Type in the search bar anytime to see related history or click any recent search to continue that chat.'
                 };
             }
 
-            // 2. Best mobiles / smartphones / buying queries
-            if (/\b(mobile|mobiles|phone|phones|smartphone|smartphones)\b/i.test(ql)) {
+            if (/\b(bike|bikes|motorcycle|motorcycles|scooter|scooters)\b/i.test(ql) || (priorContextText.includes('bike') && /\b(mileage|price|compare|vs|better|commute|touring|engine)\b/i.test(ql))) {
                 return {
-                    badge: 'GANIS AI • SMARTPHONE PICKS',
-                    title: 'Top Smartphones by Budget & Use Case',
-                    text: 'Here are standout picks across key price tiers (for live up-to-the-minute prices and any custom query, connect your free key via "🔑 API Key" in the top bar):',
+                    badge: 'GANIS AI • MOTORCYCLE GUIDE',
+                    title: 'Choosing the Right Bike by Riding Purpose',
+                    text: 'The "best" bike depends on daily commute distance, road condition, and highway touring needs:',
                     steps: [
-                        'Flagship All-Rounders: Samsung Galaxy S26 Ultra (best S Pen + versatile cameras + 7 yrs updates) and Apple iPhone 17 (6.3" 120Hz display, A19 chip, 48MP Dual Fusion camera).',
-                        'Flagship Performance & Battery: OnePlus 15 (Snapdragon 8 Elite Gen 5, 165Hz display, 7,300mAh battery) and vivo X300 Pro (200MP ZEISS telephoto camera, 6,510mAh battery).',
-                        'Mid-Range (Under ₹50,000): OnePlus Nord 6 (balanced daily speed & battery), Samsung Galaxy S25 FE (cameras & long updates), POCO X8 Pro Max (gaming), Nothing Phone (3a) (clean software).',
-                        'Budget 5G (Under ₹15,000): POCO M7 Pro (AMOLED + 45W charging), Moto G64 (6,000mAh battery + clean UI), Samsung Galaxy F06 5G (under ₹10,000).'
+                        'Daily City Commuter & Mileage (50–70+ km/l): Lightweight 110cc–125cc bikes or efficient 150cc–160cc commuters with low running cost and easy traffic handling.',
+                        'All-Rounder / Weekend Highway (160cc–350cc): Smooth torque, comfortable seating posture, and dual-channel ABS for city + highway runs.',
+                        'Long-Distance Touring / Twins (400cc–650cc+): Higher cruising speed stability, wind/comfort ergonomics, and strong midrange pull—share your budget and daily ride distance to narrow down exact models.'
                     ]
                 };
             }
 
-            // 3. Learning English or any language
+            if (/\b(mobile|mobiles|phone|phones|smartphone|smartphones)\b/i.test(ql)) {
+                return {
+                    badge: 'GANIS AI • SMARTPHONE PICKS',
+                    title: 'Top Smartphones by Budget & Use Case',
+                    text: 'Here are standout picks across key price tiers:',
+                    steps: [
+                        'Flagship All-Rounders: Samsung Galaxy S26 Ultra and Apple iPhone 17.',
+                        'Flagship Performance & Battery: OnePlus 15 and vivo X300 Pro.',
+                        'Mid-Range & Budget 5G: OnePlus Nord 6, Samsung Galaxy S25 FE, POCO M7 Pro, and Moto G64.'
+                    ]
+                };
+            }
+
             if (/\b(learn|learning|speak|fluent|grammar|vocabulary|english|kannada|hindi|tamil|telugu|german|japanese|french|spanish)\b/i.test(ql) && /\b(learn|how to|practice|speak|improve|language)\b/i.test(ql)) {
                 const langMatch = q.match(/\b(english|kannada|hindi|tamil|telugu|malayalam|german|japanese|french|spanish|korean|arabic)\b/i);
                 const targetLang = langMatch ? langMatch[1][0].toUpperCase() + langMatch[1].slice(1).toLowerCase() : 'a new language';
                 return {
                     badge: 'GANIS AI • LANGUAGE LEARNING',
                     title: `Daily Routine to Learn ${targetLang}`,
-                    text: `Consistent 30-minute daily practice works far better than memorizing long grammar books:`,
+                    text: 'Consistent 30-minute daily practice builds fluency steadily:',
                     steps: [
-                        '10 mins Listening & Shadowing: Listen to short native clips and repeat sentences out loud to build natural pronunciation.',
-                        '10 mins Practical Phrases: Learn everyday sentences (greetings, questions, workplace & travel phrases) instead of isolated words.',
-                        '10 mins Speaking / Writing: Speak or write 5 sentences daily about your day to build fluency.'
+                        '10 mins Listening & Shadowing: Repeat short native sentences out loud.',
+                        '10 mins Practical Phrases: Practice high-frequency conversational sentences.',
+                        '10 mins Speaking / Writing: Summarize your day in 5 short sentences.'
                     ]
                 };
             }
 
-            // 4. Trigonometry & math evaluation
             const trigMatch = ql.match(/\b(sin|cos|tan|asin|acos|atan)\s*\(?(-?\d+(?:\.\d+)?)\s*(?:deg|degrees|°)?\)?/);
             if (trigMatch) {
                 const fn = trigMatch[1];
@@ -905,7 +1113,6 @@
                 } catch {}
             }
 
-            // 5. CNC Knowledge base match
             const matched = KNOWLEDGE_BASE.find(entry =>
                 entry.keys.some(k => ql.includes(k))
             );
@@ -919,38 +1126,65 @@
                 };
             }
 
-            // 6. Prompt to connect free Gemini API key for unlimited open-domain answers
             return {
                 badge: 'GANIS AI • CONNECT FREE AI BRAIN',
                 title: `Unlock Full AI Answers for "${q}"`,
-                text: `A standalone HTML page cannot generate open-ended AI responses for every topic on its own without an AI model connected. Click "🔑 API Key" in the top bar and paste a free Google AI Studio key (no credit card required) so Ganis AI answers any question just like Gemini.`
+                text: `Connect your free Google AI Studio key via "🔑 API Key" in the top bar so Ganis AI answers any question across every topic with full multi-turn chat memory.`
             };
         }
 
         async function runSearch(query) {
             const lang = document.getElementById('language-select').value;
+            const thread = getCurrentThread();
 
-            appendChatBubble('user', 'USER', '', query);
-            chatConversation.push({ role: 'user', parts: [{ text: query }] });
+            appendToThread({ role: 'user', bodyText: query });
+            thread.apiHistory = thread.apiHistory || [];
+            thread.apiHistory.push({ role: 'user', parts: [{ text: query }] });
 
             const apiKey = getApiKey();
             if (apiKey) {
-                const pendingCard = appendChatBubble('model', 'GANIS AI • THINKING', 'Thinking...', 'Generating answer...');
+                const output = document.getElementById('search-output');
+                const pendingCard = buildMessageCardElement({
+                    role: 'model',
+                    badge: 'GANIS AI • THINKING',
+                    title: 'Thinking...',
+                    bodyText: 'Generating answer...'
+                });
+                output.appendChild(pendingCard);
+                output.scrollTop = output.scrollHeight;
+
                 try {
-                    const aiReply = await callGeminiAPI(apiKey, lang);
-                    chatConversation.push({ role: 'model', parts: [{ text: aiReply }] });
+                    const aiReply = await callGeminiAPI(apiKey, lang, thread.apiHistory);
+                    thread.apiHistory.push({ role: 'model', parts: [{ text: aiReply }] });
                     pendingCard.remove();
-                    appendChatBubble('model', `GANIS AI • ${lang}`, '', aiReply);
+                    appendToThread({
+                        role: 'model',
+                        badge: `GANIS AI • ${lang}`,
+                        title: '',
+                        bodyText: aiReply
+                    });
                     return;
                 } catch (err) {
                     pendingCard.remove();
-                    appendChatBubble('model', 'API NOTICE', 'Could not reach Gemini API', `${err.message}. Check your key via "🔑 API Key" in the top bar.`);
+                    appendToThread({
+                        role: 'model',
+                        badge: 'API NOTICE',
+                        title: 'Could not reach Gemini API',
+                        bodyText: `${err.message}. Check your key via "🔑 API Key" in the top bar.`
+                    });
                 }
             }
 
-            const reply = tryOfflineSmartEngine(query);
-            chatConversation.push({ role: 'model', parts: [{ text: reply.text }] });
-            appendChatBubble('model', reply.badge, reply.title, reply.text, reply.codeSnippet, reply.steps);
+            const reply = tryOfflineSmartEngine(query, thread);
+            thread.apiHistory.push({ role: 'model', parts: [{ text: reply.text }] });
+            appendToThread({
+                role: 'model',
+                badge: reply.badge,
+                title: reply.title,
+                bodyText: reply.text,
+                steps: reply.steps,
+                codeSnippet: reply.codeSnippet
+            });
         }
 
         function selectController(btn) {
