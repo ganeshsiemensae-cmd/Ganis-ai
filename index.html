@@ -30,12 +30,8 @@
     </script>
     <style>
         body {
-            background-color: #F8FAFC;
-            background-image:
-                radial-gradient(circle at 50% -10%, rgba(0, 119, 182, 0.08) 0%, transparent 55%),
-                linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
-            background-size: 100% 100%, 36px 36px, 36px 36px;
+            background-color: #FFFFFF;
+            color: #1F2937;
         }
 
         #header-badge,
@@ -48,34 +44,87 @@
             display: none !important;
         }
 
+        .user-bubble {
+            background-color: #F0F4F9;
+            color: #1F1F1F;
+            border-radius: 22px;
+            padding: 12px 20px;
+            max-width: 78%;
+            margin-left: auto;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .ai-stream-reply {
+            width: 100%;
+            color: #1F1F1F;
+            font-size: 0.96rem;
+            line-height: 1.72;
+        }
+
+        .ai-stream-reply p {
+            margin-bottom: 0.85rem;
+        }
+
+        .ai-stream-reply h2,
+        .ai-stream-reply h3 {
+            font-weight: 700;
+            color: #111827;
+            margin-top: 1.15rem;
+            margin-bottom: 0.45rem;
+        }
+
+        .ai-stream-reply ul,
+        .ai-stream-reply ol {
+            padding-left: 1.4rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .ai-stream-reply li {
+            margin-bottom: 0.35rem;
+        }
+
+        .ai-stream-reply pre {
+            background: #0F172A;
+            color: #E2E8F0;
+            padding: 14px 16px;
+            border-radius: 14px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            margin: 0.85rem 0;
+        }
+
+        .floating-composer {
+            background: #F0F4F9;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 10px 30px -8px rgba(15, 23, 42, 0.12);
+        }
+
+        .floating-composer:focus-within {
+            background: #FFFFFF;
+            border-color: #0077B6;
+            box-shadow: 0 14px 36px -8px rgba(0, 119, 182, 0.2);
+        }
+
         .gcode-comment { color: #94a3b8; font-style: italic; }
-        .gcode-block { color: #38bdf8; font-weight: 600; }
         .gcode-cycle { color: #2dd4bf; font-weight: 700; }
         .gcode-g { color: #f472b6; font-weight: 600; }
         .gcode-m { color: #fbbf24; font-weight: 600; }
-        .gcode-axis { color: #c4b5fd; }
-        .gcode-num { color: #f1f5f9; }
 
         ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
+            width: 7px;
+            height: 7px;
         }
         ::-webkit-scrollbar-track {
-            background: #f1f5f9;
+            background: transparent;
         }
         ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
+            background: #CBD5E1;
+            border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #0077B6;
-        }
-
-        .search-shadow {
-            box-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
-        }
-        .search-shadow:focus-within {
-            box-shadow: 0 10px 32px -4px rgba(0, 119, 182, 0.18), 0 4px 10px -2px rgba(0, 119, 182, 0.08);
+            background: #94A3B8;
         }
 
         .pulse-dot {
@@ -88,13 +137,13 @@
         }
     </style>
 </head>
-<body class="text-slate-800 min-h-screen flex flex-col selection:bg-brand-blue selection:text-white">
+<body class="min-h-screen flex flex-col selection:bg-brand-blue selection:text-white">
 
     <!-- Top Navigation Bar -->
-    <header class="w-full border-b border-slate-200/90 bg-white/90 backdrop-blur-md sticky top-0 z-40">
+    <header class="w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
             <div class="flex items-center gap-3 cursor-pointer shrink-0" onclick="resetToHome()">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-blue to-brand-teal flex items-center justify-center shadow-md shadow-sky-600/20 text-white font-extrabold text-lg">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-blue to-brand-teal flex items-center justify-center shadow-sm text-white font-extrabold text-lg">
                     G
                 </div>
                 <div>
@@ -137,29 +186,29 @@
     </header>
 
     <!-- Main Container -->
-    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
-        <!-- Hero Branding & Mode Switcher -->
-        <div class="text-center max-w-3xl mx-auto mb-6">
-            <div id="hero-grounding-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-medium text-slate-600 shadow-xs mb-3">
+        <!-- Compact Header & Mode Switcher -->
+        <div class="text-center max-w-3xl mx-auto mb-5">
+            <div id="hero-grounding-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-medium text-slate-600 shadow-xs mb-2">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
                 <span>Live Google Search Grounding • Any Language • Siemens, FANUC, Mitsubishi, Syntec &amp; More</span>
             </div>
-            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 mb-2">
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
                 <span class="text-brand-blue">Ganis</span> <span class="text-brand-teal">AI</span> Search
             </h1>
-            <p class="text-slate-500 text-sm sm:text-base">
-                Ask anything in any language—world knowledge, live facts, coding, writing, math, translations &amp; instant answers<span id="hero-cnc-suffix"> or exact CNC parameters, alarms &amp; multi-axis G-code from drawings.</span>
+            <p class="text-slate-500 text-xs sm:text-sm mt-1">
+                Ask multiple follow-up questions in one continuous chat<span id="hero-cnc-suffix"> or generate CNC programs from drawings.</span>
             </p>
 
-            <div class="inline-flex p-1.5 mt-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
-                <button id="tab-search" onclick="switchTab('search')" class="flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-brand-blue text-white shadow-sm">
+            <div class="inline-flex p-1 mt-3.5 rounded-2xl bg-slate-100 border border-slate-200">
+                <button id="tab-search" onclick="switchTab('search')" class="flex items-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-brand-blue text-white shadow-xs">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
                     Universal Search (Web + All CNCs)
                 </button>
-                <button id="tab-cam" onclick="switchTab('cam')" class="flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                <button id="tab-cam" onclick="switchTab('cam')" class="flex items-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
                     </svg>
@@ -169,13 +218,13 @@
         </div>
 
         <!-- ========================================================= -->
-        <!-- TAB 1: THREAD ABOVE + SEARCH BAR BELOW + RECENT HISTORY   -->
+        <!-- TAB 1: GEMINI-STYLE CONTINUOUS CHAT STREAM + FLOATING BAR  -->
         <!-- ========================================================= -->
         <section id="section-search" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-            <!-- Left Sidebar: Recent Searches (Clickable to select & continue chat) -->
-            <aside id="search-history-sidebar" class="lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-xs lg:sticky lg:top-24">
-                <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+            <!-- Left Sidebar: Recent Searches (Select & Continue Chat) -->
+            <aside id="search-history-sidebar" class="lg:col-span-3 bg-slate-50/90 border border-slate-200 rounded-2xl p-4 lg:sticky lg:top-24">
+                <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/80">
                     <div class="flex items-center gap-2">
                         <svg class="w-4 h-4 text-brand-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -184,98 +233,102 @@
                     </div>
                     <div class="flex items-center gap-2">
                         <button type="button" onclick="startNewChatThread()" class="text-[11px] font-semibold text-brand-blue hover:underline transition">
-                            New Chat
+                            + New Chat
                         </button>
                         <button type="button" onclick="clearSearchHistory()" id="clear-history-btn" class="text-[11px] font-semibold text-slate-400 hover:text-rose-600 transition">
                             Clear
                         </button>
                     </div>
                 </div>
-                <p class="text-[11px] text-slate-400 mb-2">Click any recent search to open &amp; continue that chat.</p>
+                <p class="text-[11px] text-slate-500 mb-2.5">Click any recent search to select it and continue that chat.</p>
                 <div id="history-list" class="space-y-1.5 max-h-[420px] overflow-y-auto">
                     <p class="text-xs text-slate-400 italic py-4 text-center">No recent searches yet.</p>
                 </div>
             </aside>
 
-            <!-- Right / Main Column: Answers ABOVE, Search Bar BELOW -->
-            <div class="lg:col-span-9 flex flex-col gap-5">
+            <!-- Right / Main Column: Continuous Chat Above + Floating Input Below -->
+            <div class="lg:col-span-9 flex flex-col min-h-[68vh]">
 
-                <!-- Active Chat Thread Header & Messages (Rendered ABOVE Search Bar) -->
-                <div class="max-w-3xl w-full mx-auto space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-                        <div class="flex items-center gap-2 text-xs text-slate-500">
-                            <span class="font-semibold text-slate-700">Active Topic:</span>
-                            <span id="active-topic-label" class="px-2.5 py-0.5 rounded-full bg-sky-50 text-brand-blue font-semibold border border-sky-200">New Conversation</span>
-                        </div>
-                        <button type="button" onclick="clearSearch()" id="clear-thread-btn" class="hidden text-xs font-semibold text-slate-500 hover:text-rose-600 transition">
-                            Clear Thread
+                <!-- Top Chat Bar -->
+                <div class="max-w-3xl w-full mx-auto flex items-center justify-between gap-2 pb-3 mb-2 border-b border-slate-100">
+                    <div class="flex items-center gap-2 text-xs text-slate-500 truncate">
+                        <span class="font-semibold text-slate-700">Chat:</span>
+                        <span id="active-topic-label" class="px-2.5 py-0.5 rounded-full bg-sky-50 text-brand-blue font-semibold border border-sky-200 truncate">New Chat</span>
+                    </div>
+                    <button type="button" onclick="clearSearch()" id="clear-thread-btn" class="hidden text-xs font-semibold text-slate-500 hover:text-rose-600 transition shrink-0">
+                        Clear Chat
+                    </button>
+                </div>
+
+                <!-- Continuous Conversation Stream (User bubbles right, AI replies left) -->
+                <div id="search-results-container" class="max-w-3xl w-full mx-auto flex-1 pb-6">
+                    <div id="search-empty-state" class="hidden"></div>
+                    <div id="search-output" class="hidden space-y-7 max-h-[58vh] overflow-y-auto px-1 py-2"></div>
+                </div>
+
+                <!-- Bottom Floating Composer + Scroll-Down Pill + Related History -->
+                <div class="max-w-3xl w-full mx-auto mt-auto pt-2 lg:sticky lg:bottom-4 z-30">
+                    <!-- Scroll to bottom circular button -->
+                    <div class="flex justify-center mb-2">
+                        <button type="button" onclick="scrollChatToBottom()" id="scroll-bottom-btn" title="Scroll to latest answer" class="w-8 h-8 rounded-full bg-white border border-slate-200 shadow-sm hover:bg-slate-50 text-slate-600 flex items-center justify-center transition">
+                            ↓
                         </button>
                     </div>
 
-                    <div id="search-results-container" class="w-full">
-                        <div id="search-empty-state" class="hidden"></div>
-                        <div id="search-output" class="hidden space-y-4 max-h-[58vh] overflow-y-auto pr-1"></div>
-                    </div>
-                </div>
-
-                <!-- Search Bar & Related History Popover (Positioned BELOW Answers) -->
-                <div class="max-w-3xl w-full mx-auto bg-white/95 backdrop-blur-md border border-slate-200 rounded-3xl p-3 sm:p-4 shadow-sm lg:sticky lg:bottom-4 z-30">
-                    <!-- Related History Suggestions while typing (opens upward above input) -->
-                    <div id="autocomplete-dropdown" class="hidden mb-2.5 bg-white border border-slate-200 rounded-2xl shadow-lg overflow-hidden">
+                    <!-- Related Search History Suggestions while typing -->
+                    <div id="autocomplete-dropdown" class="hidden mb-2 bg-white border border-slate-200 rounded-2xl shadow-lg overflow-hidden">
                         <div class="px-4 py-2 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                            <span>Related Search History (Click to select &amp; continue)</span>
-                            <span class="text-[10px] font-normal normal-case text-slate-400">↑/↓ to navigate • Enter to send</span>
+                            <span>Related History — Click to select &amp; continue</span>
+                            <span class="text-[10px] font-normal normal-case text-slate-400">↑/↓ • Enter</span>
                         </div>
-                        <ul id="autocomplete-list" class="divide-y divide-slate-100 max-h-56 overflow-y-auto"></ul>
+                        <ul id="autocomplete-list" class="divide-y divide-slate-100 max-h-52 overflow-y-auto"></ul>
                     </div>
 
-                    <form onsubmit="handleSearchSubmit(event)" class="relative">
-                        <div class="flex items-center bg-slate-50 border border-slate-300 focus-within:border-brand-blue focus-within:bg-white rounded-full search-shadow transition-all overflow-hidden">
-                            <div class="pl-5 text-brand-blue">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                                </svg>
-                            </div>
+                    <!-- Floating Input Pill -->
+                    <form onsubmit="handleSearchSubmit(event)" class="floating-composer rounded-3xl px-4 py-2.5 transition-all">
+                        <div class="flex items-center gap-2">
                             <input
                                 type="text"
                                 id="search-input"
-                                placeholder="Ask anything or type to find related history..."
-                                class="w-full bg-transparent px-4 py-3.5 text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:outline-none"
+                                placeholder="Ask anything... (e.g. land vichara, follow-up doubts, any topic)"
+                                class="w-full bg-transparent px-2 py-2 text-sm sm:text-base text-slate-900 placeholder-slate-500 focus:outline-none"
                                 autocomplete="off"
                                 oninput="updateAutocomplete(this.value)"
                                 onfocus="updateAutocomplete(this.value)"
                                 onkeydown="handleSearchKeydown(event)"
                             />
-                            <button type="button" id="clear-search-btn" onclick="clearSearchInput()" class="hidden px-3 text-slate-400 hover:text-slate-700 font-bold" title="Clear input">
+                            <button type="button" id="clear-search-btn" onclick="clearSearchInput()" class="hidden px-2.5 py-1 text-slate-400 hover:text-slate-700 font-bold" title="Clear">
                                 ✕
                             </button>
-                            <button type="submit" class="mr-2 px-5 sm:px-6 py-2.5 rounded-full bg-brand-blue hover:bg-brand-deep text-white font-semibold text-xs sm:text-sm transition shrink-0 shadow-xs">
+                            <button type="submit" class="px-4 sm:px-5 py-2 rounded-full bg-brand-blue hover:bg-brand-deep text-white font-semibold text-xs sm:text-sm transition shrink-0">
                                 Send
                             </button>
                         </div>
-                    </form>
 
-                    <!-- Controller / Domain Filter Pills (All/Universal AI stays active) -->
-                    <div class="mt-2.5 flex flex-wrap items-center justify-center gap-1.5" id="scope-filter-bar">
-                        <button type="button" data-scope="All / Universal AI" onclick="selectScope(this)" class="scope-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white shadow-xs transition">
-                            🌐 All / Universal AI
-                        </button>
-                        <button type="button" data-scope="Siemens SINUMERIK" onclick="selectScope(this)" class="scope-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-brand-blue hover:text-brand-blue transition">
-                            Siemens SINUMERIK
-                        </button>
-                        <button type="button" data-scope="FANUC CNC" onclick="selectScope(this)" class="scope-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-amber-500 hover:text-amber-700 transition">
-                            FANUC
-                        </button>
-                        <button type="button" data-scope="Mitsubishi CNC" onclick="selectScope(this)" class="scope-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-rose-500 hover:text-rose-700 transition">
-                            Mitsubishi M80/M70
-                        </button>
-                        <button type="button" data-scope="Syntec CNC" onclick="selectScope(this)" class="scope-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-emerald-600 hover:text-emerald-700 transition">
-                            Syntec
-                        </button>
-                        <button type="button" data-scope="Haas / Heidenhain" onclick="selectScope(this)" class="scope-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-indigo-500 hover:text-indigo-700 transition">
-                            Haas / Heidenhain
-                        </button>
-                    </div>
+                        <!-- Scope Filter Pills (All / Universal AI active) -->
+                        <div class="mt-2 pt-2 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2" id="scope-filter-bar">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" data-scope="All / Universal AI" onclick="selectScope(this)" class="scope-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white transition">
+                                    🌐 All / Universal AI
+                                </button>
+                                <button type="button" data-scope="Siemens SINUMERIK" onclick="selectScope(this)" class="scope-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-brand-blue hover:text-brand-blue transition">
+                                    Siemens SINUMERIK
+                                </button>
+                                <button type="button" data-scope="FANUC CNC" onclick="selectScope(this)" class="scope-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-amber-500 hover:text-amber-700 transition">
+                                    FANUC
+                                </button>
+                                <button type="button" data-scope="Mitsubishi CNC" onclick="selectScope(this)" class="scope-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-rose-500 hover:text-rose-700 transition">
+                                    Mitsubishi M80/M70
+                                </button>
+                                <button type="button" data-scope="Syntec CNC" onclick="selectScope(this)" class="scope-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-emerald-600 hover:text-emerald-700 transition">
+                                    Syntec
+                                </button>
+                                <button type="button" data-scope="Haas / Heidenhain" onclick="selectScope(this)" class="scope-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-indigo-500 hover:text-indigo-700 transition">
+                                    Haas / Heidenhain
+                                </button>
+                            </div>
+                        </div>
+                    </form>
 
                     <!-- Instant Lookups Bar (hidden via CSS while keeping buttons in DOM) -->
                     <div id="instant-lookups-bar" class="mt-3 flex flex-wrap items-center justify-center gap-2">
@@ -496,57 +549,53 @@
     </div>
 
     <script>
-        const HISTORY_STORAGE_KEY = 'ganis_ai_search_history_v2';
+        const HISTORY_STORAGE_KEY = 'ganis_ai_search_history_v3';
         const API_KEY_STORAGE_KEY = 'ganis_ai_gemini_key_v1';
         const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'];
 
         const KNOWLEDGE_BASE = [
             {
                 keys: ['md51036', 'rel', 'relative', 'mns_enable_coordinate_rel', 'md51037'],
-                badge: 'SIEMENS SINUMERIK • MACHINE DATA',
                 title: 'Enable Relative Coordinates (REL) on SINUMERIK (MD51036)',
-                summary: 'Set MD51036 ($MNS_ENABLE_COORDINATE_REL) = 1 to display and use Relative (REL) coordinates in SINUMERIK Operate.',
+                summary: 'Set **MD51036 ($MNS_ENABLE_COORDINATE_REL) = 1** to display and use Relative (REL) coordinates in SINUMERIK Operate.',
                 steps: [
-                    'Open Menu Select → Setup → Machine data → General / Channel / Axis MD (or search 51036).',
-                    'Set MD51036 ($MNS_ENABLE_COORDINATE_REL) = 1 (and MD51037 = 1 if needed for preset/display behavior per controller version).',
-                    'Perform NCK Reset and Power-On (Po) / Reset as prompted so the parameter becomes active.',
-                    'Verify REL position readout in JOG / AUTO T,S,M views.'
+                    'Open **Menu Select → Setup → Machine data** and locate MD51036.',
+                    'Set **MD51036 = 1** (and MD51037 = 1 if required for preset/display behavior).',
+                    'Execute **NCK Reset** and **Power-On (Po)** / Reset so the change takes effect.',
+                    'Verify REL position readout in JOG / AUTO views.'
                 ],
                 codeSnippet: `; SINUMERIK REL Coordinate Check\nMD51036 = 1   ; $MNS_ENABLE_COORDINATE_REL\nM30`
             },
             {
                 keys: ['md34210', 'encoder', 'reference', 'zero', '25000', 'siemens'],
-                badge: 'SIEMENS SINUMERIK • AXIS MD / ALARM',
                 title: 'SINUMERIK Reference Point / Encoder Calibration (MD34210) & Alarm 25000',
-                summary: 'MD34210 ($MA_ENC_REFP_STATE) defines the encoder reference state (0 = not referenced, 1 = referenced / valid absolute encoder). Alarm 25000 indicates an active contour/lag/zero-point monitoring fault.',
+                summary: '**MD34210 ($MA_ENC_REFP_STATE)** indicates encoder reference status (`0` = not referenced, `1` = referenced). Alarm `25000` points to contour/lag/zero-point monitoring.',
                 steps: [
-                    'Check axis status and active alarms in Alarm list; verify mechanical alignment and drive readiness.',
-                    'For incremental axes, run reference point approach (REF POINT) in JOG mode.',
-                    'For absolute encoders, verify MD34210 ($MA_ENC_REFP_STATE) = 1 after valid reference calibration and trigger NCK Reset / Po.'
+                    'Inspect active alarms and verify axis drive readiness and mechanical coupling.',
+                    'Perform reference point approach in JOG mode for incremental encoders.',
+                    'For absolute encoders, verify **MD34210 = 1** after valid calibration and trigger NCK Reset / Po.'
                 ],
                 codeSnippet: `; SINUMERIK Axis Reference Check\nMD34210 = 1   ; $MA_ENC_REFP_STATE (1 = Referenced)\nM30`
             },
             {
                 keys: ['1815', 'apc', 'apz', 'fanuc', 'sv0401', 'ds0300'],
-                badge: 'FANUC CNC • PARAMETER 1815 & ALARM',
                 title: 'FANUC Parameter 1815 (APC / APZ) & Servo / Zero Return',
-                summary: 'On FANUC 0i / 30i / 31i controls, Parameter 1815 controls APC (bit 5: absolute pulse coder) and APZ (bit 4: reference point established). Alarm SV0401 indicates servo amplifier VRDY off.',
+                summary: 'On FANUC controls, **Parameter 1815** manages **APC** (bit 5: absolute pulse coder) and **APZ** (bit 4: reference point established). Alarm `SV0401` indicates servo amplifier VRDY off.',
                 steps: [
-                    'For Alarm SV0401: Check 24V / MCC / servo amplifier power supply, emergency stop / external alarm signals, and drive ready (VRDY) wiring.',
-                    'For zero return calibration: Set Parameter 1815#4 (APZ) = 0, power off the CNC, power back on, position axis to home mark, and set APZ = 1.',
-                    'Cycle power to lock the new reference position.'
+                    'For Alarm SV0401: Check 24V/MCC power, E-stop/external alarm inputs, and drive ready (VRDY) wiring.',
+                    'For zero calibration: Set **1815#4 (APZ) = 0**, power cycle, move axis to home mark, then set **APZ = 1**.',
+                    'Power cycle again to store the reference datum.'
                 ],
                 codeSnippet: `%\nO0001 (FANUC ZERO RETURN CHECK)\nG91 G28 Z0.\nG28 X0. Y0.\nM30\n%`
             },
             {
                 keys: ['2049', 'mitsubishi', 'syntec', 'pr3201', 'home'],
-                badge: 'MITSUBISHI & SYNTEC • HOME / ENCODER',
                 title: 'Mitsubishi Zero Return & Syntec Home Zero Calibration',
-                summary: 'Mitsubishi M70/M80 and Syntec 21MA/900M controllers use dedicated axis zero-point / home return parameters to align machine coordinates with physical reference dogs or absolute encoders.',
+                summary: 'Mitsubishi M70/M80 and Syntec 21MA/900M controllers align machine coordinates with physical reference dogs or absolute home offsets.',
                 steps: [
-                    'Confirm battery voltage and encoder communication status with no active drive alarms.',
-                    'Jog the axis to the physical datum / zero mark in JOG mode.',
-                    'Update the home offset / zero-point parameter (such as Mitsubishi zero-point / dogless reference setup or Syntec Pr3201 home zero setting) and test G28 / reference return at low rapid override.'
+                    'Check encoder battery/communication status and clear any drive alarms.',
+                    'Jog the axis to the physical datum / reference mark.',
+                    'Update home zero / dogless reference parameters (e.g., Syntec **Pr3201**) and verify at low rapid feed.'
                 ],
                 codeSnippet: `G91 G28 Z0.\nG28 X0. Y0.\nM30`
             }
@@ -559,7 +608,6 @@
         let lastGeneratedCode = '';
         let lastGeneratedFilename = 'GANIS_5AX_BLISK.MPF';
 
-        // Each thread stores { id, title, updatedAt, apiHistory: [{role, parts}], uiItems: [...] }
         let threads = [];
         let currentThreadId = null;
         let autocompleteActiveIndex = -1;
@@ -568,7 +616,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             loadThreadsFromStorage();
             if (!threads.length) {
-                createNewThread('New Conversation');
+                createNewThread('New Chat');
             } else {
                 currentThreadId = threads[0].id;
             }
@@ -609,7 +657,7 @@
         function getCurrentThread() {
             let t = threads.find(item => item.id === currentThreadId);
             if (!t) {
-                t = createNewThread('New Conversation');
+                t = createNewThread('New Chat');
             }
             return t;
         }
@@ -617,7 +665,7 @@
         function createNewThread(title) {
             const thread = {
                 id: 'thr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-                title: title || 'New Conversation',
+                title: title || 'New Chat',
                 updatedAt: Date.now(),
                 apiHistory: [],
                 uiItems: []
@@ -629,7 +677,7 @@
         }
 
         function startNewChatThread() {
-            createNewThread('New Conversation');
+            createNewThread('New Chat');
             clearSearchInput();
             renderSearchHistory();
             renderCurrentThread();
@@ -641,7 +689,6 @@
             if (existing) {
                 currentThreadId = existing.id;
                 existing.updatedAt = Date.now();
-                // Move selected thread to top of recent list
                 threads = [existing, ...threads.filter(t => t.id !== existing.id)];
                 persistThreads();
                 renderSearchHistory();
@@ -703,7 +750,7 @@
             try {
                 localStorage.removeItem(HISTORY_STORAGE_KEY);
             } catch {}
-            createNewThread('New Conversation');
+            createNewThread('New Chat');
             renderSearchHistory();
             renderCurrentThread();
             updateAutocomplete(document.getElementById('search-input').value);
@@ -720,7 +767,7 @@
                 const isActive = t.id === currentThreadId;
                 const firstUserMsg = t.uiItems.find(m => m.role === 'user')?.bodyText || t.title;
                 return `
-                    <button type="button" onclick="selectRecentThread(${JSON.stringify(t.id)}, ${JSON.stringify(firstUserMsg)})" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium transition truncate block border ${isActive ? 'bg-sky-50 text-brand-blue border-sky-200 font-semibold' : 'text-slate-700 hover:bg-slate-50 hover:text-brand-blue border-transparent'}" title="${escapeHtml(t.title)}">
+                    <button type="button" onclick="selectRecentThread(${JSON.stringify(t.id)}, ${JSON.stringify(firstUserMsg)})" class="w-full text-left px-3 py-2 rounded-xl text-xs font-medium transition truncate block border ${isActive ? 'bg-sky-50 text-brand-blue border-sky-200 font-semibold' : 'text-slate-700 hover:bg-white hover:text-brand-blue border-transparent'}" title="${escapeHtml(t.title)}">
                         ${escapeHtml(t.title)}
                     </button>
                 `;
@@ -737,14 +784,13 @@
                 clearBtn.classList.toggle('hidden', !(value && value.length > 0));
             }
 
-            // Collect unique past queries across all threads
             const candidates = [];
             const seen = new Set();
             for (const t of threads) {
                 const labels = [t.title, ...(t.uiItems || []).filter(m => m.role === 'user').map(m => m.bodyText)];
                 for (const label of labels) {
                     const clean = (label || '').trim();
-                    if (!clean || clean === 'New Conversation') continue;
+                    if (!clean || clean === 'New Chat') continue;
                     const key = clean.toLowerCase();
                     if (seen.has(key)) continue;
                     if (!q || key.includes(q)) {
@@ -843,13 +889,13 @@
             const navCam = document.getElementById('nav-btn-cam');
 
             if (isSearch) {
-                tabSearch.className = 'flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-brand-blue text-white shadow-sm';
-                tabCam.className = 'flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all';
+                tabSearch.className = 'flex items-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-brand-blue text-white shadow-xs';
+                tabCam.className = 'flex items-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all';
                 navSearch.className = 'text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl text-brand-blue bg-sky-50 border border-sky-200 transition';
                 navCam.className = 'text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent transition';
             } else {
-                tabCam.className = 'flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-brand-blue text-white shadow-sm';
-                tabSearch.className = 'flex items-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all';
+                tabCam.className = 'flex items-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-brand-blue text-white shadow-xs';
+                tabSearch.className = 'flex items-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all';
                 navCam.className = 'text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl text-brand-blue bg-sky-50 border border-sky-200 transition';
                 navSearch.className = 'text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent transition';
             }
@@ -866,7 +912,7 @@
             document.querySelectorAll('.scope-btn').forEach(b => {
                 b.className = 'scope-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:border-brand-blue hover:text-brand-blue transition';
             });
-            btn.className = 'scope-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white shadow-xs transition';
+            btn.className = 'scope-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white transition';
         }
 
         function handleSearchSubmit(e) {
@@ -899,51 +945,53 @@
             const thread = getCurrentThread();
             thread.uiItems = [];
             thread.apiHistory = [];
-            thread.title = 'New Conversation';
+            thread.title = 'New Chat';
             persistThreads();
             renderSearchHistory();
             renderCurrentThread();
         }
 
-        function buildMessageCardElement(item) {
-            const isUser = item.role === 'user';
-            const card = document.createElement('article');
-            card.className = isUser
-                ? 'bg-sky-50/80 border border-sky-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-1.5'
-                : 'bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4';
-
-            if (isUser) {
-                card.innerHTML = `
-                    <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-brand-blue">You</div>
-                    <div class="text-sm sm:text-base font-semibold text-slate-900">${escapeHtml(item.bodyText)}</div>
-                `;
-            } else {
-                const stepsHtml = Array.isArray(item.steps) && item.steps.length
-                    ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
-                        <div class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Highlights</div>
-                        <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-700">
-                            ${item.steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
-                        </ol>
-                    </div>`
-                    : '';
-
-                const codeHtml = item.codeSnippet
-                    ? `<div class="rounded-xl bg-slate-950 border border-slate-800 p-4 overflow-x-auto">
-                        <pre class="font-mono text-xs text-cyan-200 whitespace-pre">${escapeHtml(item.codeSnippet)}</pre>
-                    </div>`
-                    : '';
-
-                card.innerHTML = `
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-sky-50 text-brand-blue border border-sky-200">${escapeHtml(item.badge || 'GANIS AI')}</span>
-                    </div>
-                    ${item.title ? `<h2 class="text-lg sm:text-xl font-extrabold text-slate-900">${escapeHtml(item.title)}</h2>` : ''}
-                    <div class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(item.bodyText)}</div>
-                    ${stepsHtml}
-                    ${codeHtml}
-                `;
+        function scrollChatToBottom() {
+            const output = document.getElementById('search-output');
+            if (output) {
+                output.scrollTo({ top: output.scrollHeight, behavior: 'smooth' });
             }
-            return card;
+        }
+
+        function formatInlineMarkdown(text) {
+            return escapeHtml(text)
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-xs">$1</code>');
+        }
+
+        function renderFormattedAiBody(item) {
+            let html = '';
+            if (item.title) {
+                html += `<h3 class="text-base sm:text-lg font-bold text-slate-900 mb-2">${formatInlineMarkdown(item.title)}</h3>`;
+            }
+            if (item.bodyText) {
+                const paragraphs = String(item.bodyText).split(/\n\n+/);
+                html += paragraphs.map(p => `<p>${formatInlineMarkdown(p).replace(/\n/g, '<br>')}</p>`).join('');
+            }
+            if (Array.isArray(item.steps) && item.steps.length) {
+                html += `<ol class="list-decimal pl-5 space-y-1.5 my-2">${item.steps.map(s => `<li>${formatInlineMarkdown(s)}</li>`).join('')}</ol>`;
+            }
+            if (item.codeSnippet) {
+                html += `<pre><code>${escapeHtml(item.codeSnippet)}</code></pre>`;
+            }
+            return html;
+        }
+
+        function buildMessageCardElement(item) {
+            const wrapper = document.createElement('div');
+            if (item.role === 'user') {
+                wrapper.className = 'flex justify-end';
+                wrapper.innerHTML = `<div class="user-bubble">${escapeHtml(item.bodyText)}</div>`;
+            } else {
+                wrapper.className = 'ai-stream-reply';
+                wrapper.innerHTML = renderFormattedAiBody(item);
+            }
+            return wrapper;
         }
 
         function renderCurrentThread() {
@@ -952,7 +1000,7 @@
             const clearThreadBtn = document.getElementById('clear-thread-btn');
             const topicLabel = document.getElementById('active-topic-label');
 
-            topicLabel.textContent = thread.title || 'New Conversation';
+            topicLabel.textContent = thread.title || 'New Chat';
             output.innerHTML = '';
 
             if (!thread.uiItems || !thread.uiItems.length) {
@@ -974,7 +1022,7 @@
             const thread = getCurrentThread();
             thread.uiItems = thread.uiItems || [];
             thread.uiItems.push(item);
-            if (item.role === 'user' && (!thread.title || thread.title === 'New Conversation')) {
+            if (item.role === 'user' && (!thread.title || thread.title === 'New Chat')) {
                 thread.title = item.bodyText.slice(0, 60);
             }
             thread.updatedAt = Date.now();
@@ -991,7 +1039,7 @@
                 const payload = {
                     systemInstruction: {
                         parts: [{
-                            text: `You are Ganis AI, a helpful, clear universal AI assistant and CNC engineering expert. Answer any question directly and thoroughly—including bikes/cars/mobiles, product comparisons, language learning, everyday chat, math/trigonometry, coding, and CNC parameters/alarms/G-code across Siemens SINUMERIK, FANUC, Mitsubishi, Syntec, Haas, and Heidenhain. Keep multi-turn context so follow-up questions continue the active discussion naturally. Preferred response language: ${lang}.`
+                            text: `You are Ganis AI, a helpful, clear universal AI assistant and CNC engineering expert. Answer any question directly and thoroughly in a clean conversational style—including land/property/astrology questions, bikes/cars/mobiles, product comparisons, language learning, everyday chat, math/trigonometry, coding, and CNC parameters/alarms/G-code across Siemens SINUMERIK, FANUC, Mitsubishi, Syntec, Haas, and Heidenhain. Keep multi-turn context so follow-up questions continue the active discussion naturally. Preferred response language: ${lang}.`
                         }]
                     },
                     contents: apiHistory
@@ -1017,40 +1065,47 @@
         function tryOfflineSmartEngine(query, thread) {
             const q = query.trim();
             const ql = q.toLowerCase();
-
-            // Check if continuing a prior topic in the thread
             const priorContextText = (thread.uiItems || []).map(m => m.bodyText || '').join(' ').toLowerCase();
 
             if (/^(hi|hello|hey|namaskara|vanakkam|namaste|good morning|good afternoon|good evening|sup|yo)\b/i.test(ql)) {
                 return {
-                    badge: 'GANIS AI • CHAT',
-                    title: 'Hey! How can I help you today?',
-                    text: 'Ask me anything—bikes or mobiles, learning English or Kannada, math & trigonometry, or CNC questions. Type in the search bar anytime to see related history or click any recent search to continue that chat.'
+                    title: 'Hey! Ask your next question whenever you are ready.',
+                    bodyText: 'You can ask multiple questions in one chat—like land/property doubts, bikes, mobiles, math, or CNC topics. Click any recent search on the left to return to an earlier chat and continue it.'
+                };
+            }
+
+            if (/\b(land|bhumi|plot|site|property|vichara|vicharavagi|vastu)\b/i.test(ql) || (/\b(land|bhumi|plot|site|property)\b/i.test(priorContextText) && /\b(loan|registration|document|legal|buy|sell|price|area|acre|gunta)\b/i.test(ql))) {
+                return {
+                    title: 'Land / Property Guidance (Practical & Planning)',
+                    bodyText: 'For any land, plot, or agricultural/residential property decision, verifying legal records and practical site conditions first is essential:',
+                    steps: [
+                        '**Title & Ownership Documents:** Verify EC (Encumbrance Certificate), RTC/Pahani (for agricultural land), mutation/khata extract, and chain of title.',
+                        '**Land Use & Approvals:** Confirm conversion/zoning status, layout/sanction approvals, and road access width.',
+                        '**Budget & Next Question:** Share whether you are looking at residential plot, agricultural land, or documentation/legal checks so I can give more specific points.'
+                    ]
                 };
             }
 
             if (/\b(bike|bikes|motorcycle|motorcycles|scooter|scooters)\b/i.test(ql) || (priorContextText.includes('bike') && /\b(mileage|price|compare|vs|better|commute|touring|engine)\b/i.test(ql))) {
                 return {
-                    badge: 'GANIS AI • MOTORCYCLE GUIDE',
                     title: 'Choosing the Right Bike by Riding Purpose',
-                    text: 'The "best" bike depends on daily commute distance, road condition, and highway touring needs:',
+                    bodyText: 'The best bike depends on daily commute distance, road condition, and highway touring needs:',
                     steps: [
-                        'Daily City Commuter & Mileage (50–70+ km/l): Lightweight 110cc–125cc bikes or efficient 150cc–160cc commuters with low running cost and easy traffic handling.',
-                        'All-Rounder / Weekend Highway (160cc–350cc): Smooth torque, comfortable seating posture, and dual-channel ABS for city + highway runs.',
-                        'Long-Distance Touring / Twins (400cc–650cc+): Higher cruising speed stability, wind/comfort ergonomics, and strong midrange pull—share your budget and daily ride distance to narrow down exact models.'
+                        '**Daily City Commuter & Mileage:** Lightweight 110cc–125cc bikes or efficient 150cc–160cc commuters for low running cost and easy traffic handling.',
+                        '**All-Rounder / Weekend Highway:** 160cc–350cc motorcycles with comfortable ergonomics and dual-channel ABS.',
+                        '**Long-Distance Touring / Twins:** Higher cruising stability and midrange torque—share your budget and daily ride distance for specific recommendations.'
                     ]
                 };
             }
 
             if (/\b(mobile|mobiles|phone|phones|smartphone|smartphones)\b/i.test(ql)) {
                 return {
-                    badge: 'GANIS AI • SMARTPHONE PICKS',
                     title: 'Top Smartphones by Budget & Use Case',
-                    text: 'Here are standout picks across key price tiers:',
+                    bodyText: 'Here are strong choices across key tiers:',
                     steps: [
-                        'Flagship All-Rounders: Samsung Galaxy S26 Ultra and Apple iPhone 17.',
-                        'Flagship Performance & Battery: OnePlus 15 and vivo X300 Pro.',
-                        'Mid-Range & Budget 5G: OnePlus Nord 6, Samsung Galaxy S25 FE, POCO M7 Pro, and Moto G64.'
+                        '**Flagship All-Rounders:** Samsung Galaxy S26 Ultra and Apple iPhone 17.',
+                        '**Flagship Performance & Battery:** OnePlus 15 and vivo X300 Pro.',
+                        '**Mid-Range & Budget 5G:** OnePlus Nord 6, Samsung Galaxy S25 FE, POCO M7 Pro, and Moto G64.'
                     ]
                 };
             }
@@ -1059,13 +1114,12 @@
                 const langMatch = q.match(/\b(english|kannada|hindi|tamil|telugu|malayalam|german|japanese|french|spanish|korean|arabic)\b/i);
                 const targetLang = langMatch ? langMatch[1][0].toUpperCase() + langMatch[1].slice(1).toLowerCase() : 'a new language';
                 return {
-                    badge: 'GANIS AI • LANGUAGE LEARNING',
                     title: `Daily Routine to Learn ${targetLang}`,
-                    text: 'Consistent 30-minute daily practice builds fluency steadily:',
+                    bodyText: 'A short daily habit works best:',
                     steps: [
-                        '10 mins Listening & Shadowing: Repeat short native sentences out loud.',
-                        '10 mins Practical Phrases: Practice high-frequency conversational sentences.',
-                        '10 mins Speaking / Writing: Summarize your day in 5 short sentences.'
+                        '**Listening & Shadowing:** Listen to short native clips and repeat out loud.',
+                        '**Everyday Phrases:** Practice complete sentences used in daily conversations.',
+                        '**Active Output:** Speak or write a few lines daily on what you did.'
                     ]
                 };
             }
@@ -1085,17 +1139,8 @@
 
                 const formatted = Number.isFinite(result) ? Number(result.toFixed(6)) : 'Undefined (90°/270° asymptote)';
                 return {
-                    badge: 'GANIS AI • TRIGONOMETRY',
                     title: `${fn}(${val}°) = ${formatted}`,
-                    text: `Angle in radians: ${rad.toFixed(6)} rad.\n• sin(θ) = Opposite / Hypotenuse\n• cos(θ) = Adjacent / Hypotenuse\n• tan(θ) = Opposite / Adjacent`
-                };
-            }
-
-            if (ql.includes('trigonometry') || ql.includes('trignametry') || /\b(sin|cos|tan)\b/.test(ql)) {
-                return {
-                    badge: 'GANIS AI • TRIGONOMETRY',
-                    title: 'Trigonometry Core Ratios & Standard Angles',
-                    text: '• sin(θ) = Opposite / Hypotenuse\n• cos(θ) = Adjacent / Hypotenuse\n• tan(θ) = Opposite / Adjacent\n• 30°: sin = 0.5, cos = 0.866025, tan = 0.57735\n• 45°: sin = 0.707107, cos = 0.707107, tan = 1\n• 60°: sin = 0.866025, cos = 0.5, tan = 1.732051'
+                    bodyText: `Angle in radians: ${rad.toFixed(6)} rad.\n• sin(θ) = Opposite / Hypotenuse\n• cos(θ) = Adjacent / Hypotenuse\n• tan(θ) = Opposite / Adjacent`
                 };
             }
 
@@ -1105,9 +1150,8 @@
                     const evalResult = Function('"use strict"; return (' + cleanMath + ')')();
                     if (typeof evalResult === 'number' && Number.isFinite(evalResult)) {
                         return {
-                            badge: 'GANIS AI • MATH',
                             title: `${q} = ${Number(evalResult.toFixed(6))}`,
-                            text: `Calculated result: ${Number(evalResult.toFixed(6))}`
+                            bodyText: `Calculated result: ${Number(evalResult.toFixed(6))}`
                         };
                     }
                 } catch {}
@@ -1118,18 +1162,16 @@
             );
             if (matched) {
                 return {
-                    badge: matched.badge,
                     title: matched.title,
-                    text: matched.summary,
+                    bodyText: matched.summary,
                     steps: matched.steps,
                     codeSnippet: matched.codeSnippet
                 };
             }
 
             return {
-                badge: 'GANIS AI • CONNECT FREE AI BRAIN',
-                title: `Unlock Full AI Answers for "${q}"`,
-                text: `Connect your free Google AI Studio key via "🔑 API Key" in the top bar so Ganis AI answers any question across every topic with full multi-turn chat memory.`
+                title: `Connect Free Gemini API Key for "${q}"`,
+                bodyText: `Click **🔑 API Key** in the top bar and add a free Google AI Studio key so Ganis AI answers every question and follow-up in the chat stream just like Gemini.`
             };
         }
 
@@ -1146,9 +1188,8 @@
                 const output = document.getElementById('search-output');
                 const pendingCard = buildMessageCardElement({
                     role: 'model',
-                    badge: 'GANIS AI • THINKING',
                     title: 'Thinking...',
-                    bodyText: 'Generating answer...'
+                    bodyText: 'Generating response...'
                 });
                 output.appendChild(pendingCard);
                 output.scrollTop = output.scrollHeight;
@@ -1159,7 +1200,6 @@
                     pendingCard.remove();
                     appendToThread({
                         role: 'model',
-                        badge: `GANIS AI • ${lang}`,
                         title: '',
                         bodyText: aiReply
                     });
@@ -1168,20 +1208,18 @@
                     pendingCard.remove();
                     appendToThread({
                         role: 'model',
-                        badge: 'API NOTICE',
                         title: 'Could not reach Gemini API',
-                        bodyText: `${err.message}. Check your key via "🔑 API Key" in the top bar.`
+                        bodyText: `${err.message}. Check your key via **🔑 API Key** in the top bar.`
                     });
                 }
             }
 
             const reply = tryOfflineSmartEngine(query, thread);
-            thread.apiHistory.push({ role: 'model', parts: [{ text: reply.text }] });
+            thread.apiHistory.push({ role: 'model', parts: [{ text: reply.bodyText }] });
             appendToThread({
                 role: 'model',
-                badge: reply.badge,
                 title: reply.title,
-                bodyText: reply.text,
+                bodyText: reply.bodyText,
                 steps: reply.steps,
                 codeSnippet: reply.codeSnippet
             });
@@ -1208,10 +1246,10 @@
         function loadSamplePreset(preset) {
             activePreset = preset;
             const map = {
-                '5axis': { file: '5axis_impeller_housing.dxf', tech: '5-Axis Simultaneous', svg: '<svg viewBox="0 0 200 100" class="w-40 h-24 text-cyan-400"><circle cx="100" cy="50" r="34" fill="none" stroke="currentColor" stroke-width="2"/><path d="M100 16 L112 50 L100 84 L88 50 Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="100" cy="50" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg>' },
-                'turnmill': { file: 'turnmill_cross_shaft.dxf', tech: 'Turn-Mill (Multi-Tasking)', svg: '<svg viewBox="0 0 200 100" class="w-40 h-24 text-amber-400"><rect x="25" y="34" width="150" height="32" fill="none" stroke="currentColor" stroke-width="2"/><line x1="70" y1="22" x2="70" y2="78" stroke="currentColor" stroke-dasharray="4 3"/><circle cx="130" cy="50" r="10" fill="none" stroke="currentColor" stroke-width="2"/></svg>' },
-                'milling': { file: '3axis_pocket_pcd.dxf', tech: 'Milling (3-Axis)', svg: '<svg viewBox="0 0 200 100" class="w-40 h-24 text-emerald-400"><rect x="35" y="18" width="130" height="64" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="65" y="32" width="70" height="36" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="50" cy="30" r="4" fill="currentColor"/><circle cx="150" cy="30" r="4" fill="currentColor"/><circle cx="50" cy="70" r="4" fill="currentColor"/><circle cx="150" cy="70" r="4" fill="currentColor"/></svg>' },
-                'turning': { file: '2axis_turning_shaft.dxf', tech: 'Turning (2-Axis)', svg: '<svg viewBox="0 0 200 100" class="w-40 h-24 text-sky-400"><path d="M25 28 H95 V38 H145 V62 H95 V72 H25 Z" fill="none" stroke="currentColor" stroke-width="2"/><line x1="15" y1="50" x2="185" y2="50" stroke="currentColor" stroke-dasharray="5 3"/></svg>' }
+                '5axis': { file: '5axis_impeller_housing.dxf', svg: '<svg viewBox="0 0 200 100" class="w-40 h-24 text-cyan-400"><circle cx="100" cy="50" r="34" fill="none" stroke="currentColor" stroke-width="2"/><path d="M100 16 L112 50 L100 84 L88 50 Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="100" cy="50" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg>' },
+                'turnmill': { file: 'turnmill_cross_shaft.dxf', svg: '<svg viewBox="0 0 200 100" class="w-40 h-24 text-amber-400"><rect x="25" y="34" width="150" height="32" fill="none" stroke="currentColor" stroke-width="2"/><line x1="70" y1="22" x2="70" y2="78" stroke="currentColor" stroke-dasharray="4 3"/><circle cx="130" cy="50" r="10" fill="none" stroke="currentColor" stroke-width="2"/></svg>' },
+                'milling': { file: '3axis_pocket_pcd.dxf', svg: '<svg viewBox="0 0 200 100" class="w-40 h-24 text-emerald-400"><rect x="35" y="18" width="130" height="64" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="65" y="32" width="70" height="36" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="50" cy="30" r="4" fill="currentColor"/><circle cx="150" cy="30" r="4" fill="currentColor"/><circle cx="50" cy="70" r="4" fill="currentColor"/><circle cx="150" cy="70" r="4" fill="currentColor"/></svg>' },
+                'turning': { file: '2axis_turning_shaft.dxf', svg: '<svg viewBox="0 0 200 100" class="w-40 h-24 text-sky-400"><path d="M25 28 H95 V38 H145 V62 H95 V72 H25 Z" fill="none" stroke="currentColor" stroke-width="2"/><line x1="15" y1="50" x2="185" y2="50" stroke="currentColor" stroke-dasharray="5 3"/></svg>' }
             };
             const cfg = map[preset] || map['5axis'];
             document.getElementById('upload-prompt').classList.add('hidden');
