@@ -107,6 +107,10 @@
             </div>
 
             <div class="flex items-center gap-2 sm:gap-3">
+                <button type="button" onclick="openApiKeyModal()" id="api-key-btn" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-brand-blue border border-slate-200 transition">
+                    🔑 API Key
+                </button>
+
                 <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5">
                     <svg class="w-4 h-4 text-brand-blue shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>
@@ -454,8 +458,26 @@
         </section>
     </main>
 
+    <!-- Free Gemini API Key Modal -->
+    <div id="api-key-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <h3 class="text-base font-extrabold text-slate-900">Connect Free Gemini API Key</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                Get a free API key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-brand-blue font-semibold underline">aistudio.google.com/apikey</a> (no credit card needed) and paste it below so Ganis AI answers any question just like Gemini. Stored only in your browser (<code class="font-mono">localStorage</code>).
+            </p>
+            <input type="password" id="gemini-api-key-input" placeholder="AIza..." class="w-full bg-slate-50 border border-slate-300 focus:border-brand-blue rounded-xl px-3.5 py-2.5 text-xs font-mono text-slate-900 focus:outline-none">
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" onclick="clearApiKey()" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">Clear</button>
+                <button type="button" onclick="closeApiKeyModal()" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">Cancel</button>
+                <button type="button" onclick="saveApiKey()" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-blue hover:bg-brand-deep text-white transition">Save Key</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const HISTORY_STORAGE_KEY = 'ganis_ai_search_history_v1';
+        const API_KEY_STORAGE_KEY = 'ganis_ai_gemini_key_v1';
+        const GEMINI_MODEL = 'gemini-2.5-flash';
 
         const KNOWLEDGE_BASE = [
             {
@@ -519,6 +541,7 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             renderSearchHistory();
+            updateApiKeyButton();
             loadSamplePreset('5axis');
             generateCNCProgram();
 
@@ -530,6 +553,48 @@
                 }
             });
         });
+
+        function getApiKey() {
+            try {
+                return (localStorage.getItem(API_KEY_STORAGE_KEY) || '').trim();
+            } catch {
+                return '';
+            }
+        }
+
+        function updateApiKeyButton() {
+            const btn = document.getElementById('api-key-btn');
+            if (!btn) return;
+            btn.textContent = getApiKey() ? '🔑 AI Connected' : '🔑 API Key';
+        }
+
+        function openApiKeyModal() {
+            document.getElementById('gemini-api-key-input').value = getApiKey();
+            document.getElementById('api-key-modal').classList.remove('hidden');
+        }
+
+        function closeApiKeyModal() {
+            document.getElementById('api-key-modal').classList.add('hidden');
+        }
+
+        function saveApiKey() {
+            const val = (document.getElementById('gemini-api-key-input').value || '').trim();
+            try {
+                if (val) localStorage.setItem(API_KEY_STORAGE_KEY, val);
+                else localStorage.removeItem(API_KEY_STORAGE_KEY);
+            } catch {}
+            updateApiKeyButton();
+            closeApiKeyModal();
+        }
+
+        function clearApiKey() {
+            document.getElementById('gemini-api-key-input').value = '';
+            try {
+                localStorage.removeItem(API_KEY_STORAGE_KEY);
+            } catch {}
+            updateApiKeyButton();
+            closeApiKeyModal();
+        }
 
         function getSearchHistory() {
             try {
@@ -693,7 +758,7 @@
             } else {
                 const stepsHtml = Array.isArray(steps) && steps.length
                     ? `<div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
-                        <div class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Key Points</div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Highlights</div>
                         <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-700">
                             ${steps.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
                         </ol>
@@ -722,7 +787,35 @@
             return card;
         }
 
-        function tryChatAndMathEngine(query) {
+        async function callGeminiAPI(apiKey, lang) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const payload = {
+                systemInstruction: {
+                    parts: [{
+                        text: `You are Ganis AI, a helpful, clear universal AI assistant and CNC engineering expert. Answer any question directly and thoroughly—including smartphone/product recommendations, language learning, everyday chat, math/trigonometry, coding, and CNC parameters/alarms/G-code across Siemens SINUMERIK, FANUC, Mitsubishi, Syntec, Haas, and Heidenhain. Preferred response language: ${lang}.`
+                    }]
+                },
+                contents: chatConversation
+            };
+
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await res.json();
+            if (!res.ok) {
+                throw new Error(data?.error?.message || `API Error ${res.status}`);
+            }
+
+            const parts = data?.candidates?.[0]?.content?.parts || [];
+            const text = parts.map(p => p.text || '').join('').trim();
+            if (!text) throw new Error('Empty response from model');
+            return text;
+        }
+
+        function tryOfflineSmartEngine(query) {
             const q = query.trim();
             const ql = q.toLowerCase();
 
@@ -731,54 +824,37 @@
                 return {
                     badge: 'GANIS AI • CHAT',
                     title: 'Hey! How can I help you today?',
-                    text: 'Ask me anything—buying advice, learning a language, everyday doubts, math and trigonometry, or CNC questions. What are you working on?'
+                    text: 'Ask me anything—best mobiles under a budget, learning English or Kannada, math & trigonometry, or CNC questions. (Tip: Add your free Gemini API key via "🔑 API Key" at the top for live AI answers on every topic.)'
                 };
             }
 
-            if (/how are you|who are you|what can you do|help me/i.test(ql)) {
+            // 2. Best mobiles / smartphones / buying queries
+            if (/\b(mobile|mobiles|phone|phones|smartphone|smartphones)\b/i.test(ql)) {
                 return {
-                    badge: 'GANIS AI • ASSISTANT',
-                    title: 'How Ganis AI Helps',
-                    text: 'I can help you think through everyday choices (like buying a phone or learning a language), solve math and trigonometry, and answer CNC questions across Siemens SINUMERIK, FANUC, Mitsubishi, Syntec, Haas, and Heidenhain.',
+                    badge: 'GANIS AI • SMARTPHONE PICKS',
+                    title: 'Top Smartphones by Budget & Use Case',
+                    text: 'Here are standout picks across key price tiers (for live up-to-the-minute prices and any custom query, connect your free key via "🔑 API Key" in the top bar):',
                     steps: [
-                        'Buying & budgets: Tell me your budget and top priority (camera, battery, speed, or value) to compare what to check.',
-                        'Learning a language: Tell me which language and your current level so we can build a simple daily routine or practice phrases.',
-                        'Math & trigonometry: Type expressions like "sin 30", "cos 60", "tan 45", or basic math.',
-                        'CNC & shop floor: Ask about parameters, alarms, cycles, or open Drawing → CNC.'
-                    ]
-                };
-            }
-
-            // 2. Buying / shopping / mobile / budget questions
-            if (/\b(buy|buying|mobile|phone|smartphone|laptop|budget|under|price|worth it|recommend)\b/i.test(ql)) {
-                const budgetMatch = q.match(/(?:₹|rs\.?|inr|\$|usd|eur|€)?\s*(\d{2,6}(?:,\d{3})*(?:\.\d+)?)\s*(?:k|thousand)?/i);
-                const budgetText = budgetMatch ? ` around ${budgetMatch[0].trim()}` : ' within your budget';
-                return {
-                    badge: 'GANIS AI • BUYING GUIDE',
-                    title: `Choosing a Good Option${budgetText}`,
-                    text: `Because live store prices and current models aren't fetched automatically on a static page, here is how to pick the best value${budgetText} without overpaying for hype:`,
-                    steps: [
-                        'Set your top 2 priorities first: smooth daily performance/RAM & storage, battery life & charging, camera quality, or display/build.',
-                        'Check long-term reliability: look for trustworthy thermals, good after-sales service in your city, and sensible software/update support.',
-                        'Avoid paying extra for features you rarely use (such as extreme specs if you mostly message, browse, and watch video).',
-                        'Tell me your exact budget and main use case (gaming, camera, work/study, or daily use) and I will help you weigh the trade-offs.'
+                        'Flagship All-Rounders: Samsung Galaxy S26 Ultra (best S Pen + versatile cameras + 7 yrs updates) and Apple iPhone 17 (6.3" 120Hz display, A19 chip, 48MP Dual Fusion camera).',
+                        'Flagship Performance & Battery: OnePlus 15 (Snapdragon 8 Elite Gen 5, 165Hz display, 7,300mAh battery) and vivo X300 Pro (200MP ZEISS telephoto camera, 6,510mAh battery).',
+                        'Mid-Range (Under ₹50,000): OnePlus Nord 6 (balanced daily speed & battery), Samsung Galaxy S25 FE (cameras & long updates), POCO X8 Pro Max (gaming), Nothing Phone (3a) (clean software).',
+                        'Budget 5G (Under ₹15,000): POCO M7 Pro (AMOLED + 45W charging), Moto G64 (6,000mAh battery + clean UI), Samsung Galaxy F06 5G (under ₹10,000).'
                     ]
                 };
             }
 
             // 3. Learning English or any language
-            if (/\b(learn|learning|speak|fluent|grammar|vocabulary|translate|translation|english|kannada|hindi|tamil|telugu|german|japanese|french|spanish)\b/i.test(ql) && /\b(learn|how to|practice|speak|improve|language)\b/i.test(ql)) {
+            if (/\b(learn|learning|speak|fluent|grammar|vocabulary|english|kannada|hindi|tamil|telugu|german|japanese|french|spanish)\b/i.test(ql) && /\b(learn|how to|practice|speak|improve|language)\b/i.test(ql)) {
                 const langMatch = q.match(/\b(english|kannada|hindi|tamil|telugu|malayalam|german|japanese|french|spanish|korean|arabic)\b/i);
                 const targetLang = langMatch ? langMatch[1][0].toUpperCase() + langMatch[1].slice(1).toLowerCase() : 'a new language';
                 return {
                     badge: 'GANIS AI • LANGUAGE LEARNING',
-                    title: `Practical Plan to Learn ${targetLang}`,
-                    text: `The fastest way to learn ${targetLang} is short, daily active practice rather than only memorizing rules:`,
+                    title: `Daily Routine to Learn ${targetLang}`,
+                    text: `Consistent 30-minute daily practice works far better than memorizing long grammar books:`,
                     steps: [
-                        `10 mins daily listening & shadowing: listen to short native clips or conversations and repeat sentences out loud to match rhythm and pronunciation.`,
-                        `10 mins useful phrases & vocabulary: learn high-frequency everyday sentences (greetings, asking questions, ordering, describing your day) instead of isolated rare words.`,
-                        `10 mins speaking or writing: write 4–5 short lines about what you did today or talk out loud without worrying about small mistakes first.`,
-                        `Tell me your current level (beginner, basic, or intermediate) and what you want most (spoken fluency, work/interviews, or reading/writing), and we can practice right here.`
+                        '10 mins Listening & Shadowing: Listen to short native clips and repeat sentences out loud to build natural pronunciation.',
+                        '10 mins Practical Phrases: Learn everyday sentences (greetings, questions, workplace & travel phrases) instead of isolated words.',
+                        '10 mins Speaking / Writing: Speak or write 5 sentences daily about your day to build fluency.'
                     ]
                 };
             }
@@ -801,15 +877,15 @@
                 return {
                     badge: 'GANIS AI • TRIGONOMETRY',
                     title: `${fn}(${val}°) = ${formatted}`,
-                    text: `Angle in radians: ${rad.toFixed(6)} rad.\n\nQuick reference:\n• sin(θ) = Opposite / Hypotenuse\n• cos(θ) = Adjacent / Hypotenuse\n• tan(θ) = Opposite / Adjacent = sin(θ) / cos(θ)\n• sin²(θ) + cos²(θ) = 1`
+                    text: `Angle in radians: ${rad.toFixed(6)} rad.\n• sin(θ) = Opposite / Hypotenuse\n• cos(θ) = Adjacent / Hypotenuse\n• tan(θ) = Opposite / Adjacent`
                 };
             }
 
-            if (ql.includes('trigonometry') || ql.includes('trignametry') || /\b(sin|cos|tan|sec|csc|cot)\b/.test(ql)) {
+            if (ql.includes('trigonometry') || ql.includes('trignametry') || /\b(sin|cos|tan)\b/.test(ql)) {
                 return {
                     badge: 'GANIS AI • TRIGONOMETRY',
-                    title: 'Trigonometry Basics & Key Values',
-                    text: 'Right-triangle ratios:\n• sin(θ) = Opposite / Hypotenuse\n• cos(θ) = Adjacent / Hypotenuse\n• tan(θ) = Opposite / Adjacent\n\nCommon angles:\n• 0°: sin = 0, cos = 1, tan = 0\n• 30°: sin = 0.5, cos = 0.866025, tan = 0.57735\n• 45°: sin = 0.707107, cos = 0.707107, tan = 1\n• 60°: sin = 0.866025, cos = 0.5, tan = 1.732051\n• 90°: sin = 1, cos = 0, tan = undefined\n\nType an expression like "sin 30" or "cos 60" for an exact number.'
+                    title: 'Trigonometry Core Ratios & Standard Angles',
+                    text: '• sin(θ) = Opposite / Hypotenuse\n• cos(θ) = Adjacent / Hypotenuse\n• tan(θ) = Opposite / Adjacent\n• 30°: sin = 0.5, cos = 0.866025, tan = 0.57735\n• 45°: sin = 0.707107, cos = 0.707107, tan = 1\n• 60°: sin = 0.866025, cos = 0.5, tan = 1.732051'
                 };
             }
 
@@ -827,7 +903,7 @@
                 } catch {}
             }
 
-            // 5. Knowledge base match
+            // 5. CNC Knowledge base match
             const matched = KNOWLEDGE_BASE.find(entry =>
                 entry.keys.some(k => ql.includes(k))
             );
@@ -841,32 +917,36 @@
                 };
             }
 
-            // 6. General conversational response for any other doubt
-            const prevUserMsgs = chatConversation
-                .filter(m => m.role === 'user')
-                .map(m => m.parts?.[0]?.text || '')
-                .filter(Boolean);
-            const contextNote = prevUserMsgs.length > 1
-                ? `\nEarlier in this chat, you asked about: "${prevUserMsgs[prevUserMsgs.length - 2]}".`
-                : '';
-
+            // 6. Prompt to connect free Gemini API key for unlimited open-domain answers
             return {
-                badge: 'GANIS AI • GENERAL ANSWER',
-                title: `Regarding "${q}"`,
-                text: `Here is a clear way to approach "${q}" on a standalone browser page (without live web search or an external AI model):${contextNote}`,
-                steps: [
-                    'Clarify the exact goal or question you want solved (for example: comparing options, learning a skill/language, fixing an issue, or calculating a value).',
-                    'Check whether you need live up-to-date prices/news (which require a live search or connected AI backend) or a step-by-step guide/formula.',
-                    'Reply with a bit more detail—such as your budget, target goal, or specific question—and I will give a tailored breakdown.'
-                ]
+                badge: 'GANIS AI • CONNECT FREE AI BRAIN',
+                title: `Unlock Full AI Answers for "${q}"`,
+                text: `A standalone HTML page cannot generate open-ended AI responses for every topic on its own without an AI model connected. Click "🔑 API Key" in the top bar and paste a free Google AI Studio key (no credit card required) so Ganis AI answers any question just like Gemini.`
             };
         }
 
-        function runSearch(query) {
+        async function runSearch(query) {
+            const lang = document.getElementById('language-select').value;
+
             appendChatBubble('user', 'USER', '', query);
             chatConversation.push({ role: 'user', parts: [{ text: query }] });
 
-            const reply = tryChatAndMathEngine(query);
+            const apiKey = getApiKey();
+            if (apiKey) {
+                const pendingCard = appendChatBubble('model', 'GANIS AI • THINKING', 'Thinking...', 'Generating answer...');
+                try {
+                    const aiReply = await callGeminiAPI(apiKey, lang);
+                    chatConversation.push({ role: 'model', parts: [{ text: aiReply }] });
+                    pendingCard.remove();
+                    appendChatBubble('model', `GANIS AI • ${lang}`, '', aiReply);
+                    return;
+                } catch (err) {
+                    pendingCard.remove();
+                    appendChatBubble('model', 'API NOTICE', 'Could not reach Gemini API', `${err.message}. Check your key via "🔑 API Key" in the top bar.`);
+                }
+            }
+
+            const reply = tryOfflineSmartEngine(query);
             chatConversation.push({ role: 'model', parts: [{ text: reply.text }] });
             appendChatBubble('model', reply.badge, reply.title, reply.text, reply.codeSnippet, reply.steps);
         }
