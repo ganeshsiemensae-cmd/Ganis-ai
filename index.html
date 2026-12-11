@@ -146,7 +146,7 @@
                 <span class="text-brand-blue">Ganis</span> <span class="text-brand-teal">AI</span> Search
             </h1>
             <p class="text-slate-500 text-sm sm:text-base">
-                Ask anything in any language—world knowledge, live facts, coding, writing, math, translations &amp; instant answers<span id="hero-cnc-suffix">, or exact CNC parameters, alarms &amp; multi-axis G-code from drawings.</span>
+                Ask anything in any language—world knowledge, live facts, coding, writing, math, translations &amp; instant answers<span id="hero-cnc-suffix"> or exact CNC parameters, alarms &amp; multi-axis G-code from drawings.</span>
             </p>
 
             <div class="inline-flex p-1.5 mt-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
@@ -272,37 +272,9 @@
                     </div>
                 </div>
 
-                <!-- Search Results Area -->
+                <!-- Search Results Area (kept empty until a search runs) -->
                 <div id="search-results-container" class="max-w-4xl mx-auto pt-2">
-                    <div id="search-empty-state" class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
-                        <div class="bg-white border border-slate-200 rounded-2xl p-5 hover:border-brand-blue/50 hover:shadow-md transition cursor-pointer" onclick="quickSearch('Siemens Enable REL MD51036')">
-                            <div class="flex items-center justify-between mb-2.5">
-                                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-sky-50 text-brand-blue border border-sky-200">SIEMENS MD</span>
-                                <span class="text-[11px] text-slate-400 font-mono">SINUMERIK</span>
-                            </div>
-                            <h3 class="text-sm font-bold text-slate-900 mb-1">MD51036: Enable REL Coordinates</h3>
-                            <p class="text-xs text-slate-500 leading-relaxed">Set $MNS_ENABLE_COORDINATE_REL = 1 (and MD51037 = 1) with NCK Reset / Power-On to unlock Relative Coordinates in JOG/AUTO.</p>
-                        </div>
-
-                        <div class="bg-white border border-slate-200 rounded-2xl p-5 hover:border-amber-400 hover:shadow-md transition cursor-pointer" onclick="quickSearch('FANUC Parameter 1815 APC APZ')">
-                            <div class="flex items-center justify-between mb-2.5">
-                                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-amber-50 text-amber-800 border border-amber-200">FANUC PARAM</span>
-                                <span class="text-[11px] text-slate-400 font-mono">0i-MF / 31i-B</span>
-                            </div>
-                            <h3 class="text-sm font-bold text-slate-900 mb-1">Param 1815: APC &amp; APZ Zero Return</h3>
-                            <p class="text-xs text-slate-500 leading-relaxed">Bit-4 (APZ) &amp; Bit-5 (APC) sequence to clear absolute encoder / zero-return alarms and establish reference home.</p>
-                        </div>
-
-                        <div class="bg-white border border-slate-200 rounded-2xl p-5 hover:border-emerald-400 hover:shadow-md transition cursor-pointer" onclick="quickSearch('Mitsubishi Parameter 2049 Absolute Encoder')">
-                            <div class="flex items-center justify-between mb-2.5">
-                                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">MITSUBISHI &amp; SYNTEC</span>
-                                <span class="text-[11px] text-slate-400 font-mono">M80 / 21MA</span>
-                            </div>
-                            <h3 class="text-sm font-bold text-slate-900 mb-1">Mitsubishi #2049 &amp; Syntec Pr3201</h3>
-                            <p class="text-xs text-slate-500 leading-relaxed">Reference point zero calibration, encoder backup verification, and axis homing parameters across controllers.</p>
-                        </div>
-                    </div>
-
+                    <div id="search-empty-state" class="hidden"></div>
                     <div id="search-output" class="hidden space-y-4"></div>
                 </div>
             </div>
